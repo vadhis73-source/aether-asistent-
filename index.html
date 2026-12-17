@@ -75,7 +75,7 @@
       gap: 8px;
       z-index: 10;
     }
-    .brand { font-weight: 800; font-size: 0.88rem; color: #00e5ff; letter-spacing: 0.8px; cursor: pointer; }
+    .brand { font-weight: 800; font-size: 0.88rem; color: #00e5ff; letter-spacing: 0.8px; }
     .lang-btns { display: flex; gap: 5px; }
     .lang-btns button {
       background: rgba(255, 255, 255, 0.07);
@@ -163,6 +163,8 @@
       box-shadow: 0 0 28px rgba(0, 229, 255, 0.9), inset 0 0 14px #ffffff;
       animation: blink 4.4s infinite;
       transition: all 0.25s ease;
+      cursor: pointer;
+      touch-action: manipulation;
     }
     .listening .eye {
       background: #00e676;
@@ -349,7 +351,7 @@
   </div>
 
   <div class="top-bar">
-    <div class="brand" id="brandEl">AETHER AI CREATIVE STUDIO</div>
+    <div class="brand">AETHER AI CREATIVE STUDIO</div>
     <div class="lang-btns">
       <button class="active" onclick="setLang('ml-IN', this)">മലയാളം</button>
       <button onclick="setLang('en-US', this)">English</button>
@@ -421,7 +423,6 @@
     const screenScene = document.getElementById('screenScene');
     const sceneEmoji = document.getElementById('sceneEmoji');
     const sceneLabel = document.getElementById('sceneLabel');
-    const brandEl = document.getElementById('brandEl');
 
     const greetings = {
       'ml-IN': 'ഹലോ, ഏദർ എഐ ക്രിയേറ്റീവ് സ്റ്റുഡിയോയിലേക്ക് സ്വാഗതം! നിങ്ങളുടെ ബിസിനസ്സിന് വെബ്‌സൈറ്റ്, എഐ വീഡിയോ, വാട്സാപ്പ് ഓട്ടോമേഷൻ, അല്ലെങ്കിൽ ഇതുപോലൊരു എഐ അസിസ്റ്റന്റ് വേണോ? എന്തും ചോദിക്കാം.',
@@ -441,15 +442,7 @@
       isStarted = true;
       document.getElementById('startOverlay').style.display = 'none';
       if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-      if (isBossMode) {
-        showScene('👑', 'Boss Mode ON!', 'happy-jump', 4200);
-        const msg = currentLang === 'ml-IN'
-          ? 'അയ്യോ ബോസേ! വണക്കം! ബോസ് മോഡ് ഓൺ ആയിട്ടുണ്ട്. ചായ കുടിച്ചോ, വെതർ നോക്കണോ, അതോ എന്തുണ്ട് വിശേഷം?'
-          : (currentLang === 'hi-IN' ? 'अरे बॉस! स्वागत है! बॉस मोड ऑन है।' : 'Hey Boss! Boss Mode is ON! How can I help you today?');
-        speakAndListen(msg);
-      } else {
-        speakAndListen(greetings[currentLang]);
-      }
+      speakAndListen(greetings[currentLang]);
     }
 
     function setLang(lang, btn) {
@@ -626,7 +619,7 @@
 
     function has(q, words) { return words.some(w => q.includes(w)); }
 
-    // 5-Tap Toggle on Brand Name (works anytime, even while talking)
+    // 10-Tap Toggle on Either Eye ONLY (works anytime)
     let bossTapCount = 0;
     let bossTapTimer = null;
 
@@ -649,48 +642,19 @@
       }
     }
 
-    if (brandEl) {
-      brandEl.addEventListener('click', () => {
+    document.querySelectorAll('.eye').forEach(eye => {
+      eye.addEventListener('click', (e) => {
+        e.stopPropagation();
         bossTapCount++;
         clearTimeout(bossTapTimer);
-        if (bossTapCount >= 5) {
+        if (bossTapCount >= 10) {
           bossTapCount = 0;
           toggleBossMode();
         } else {
-          bossTapTimer = setTimeout(() => { bossTapCount = 0; }, 2000);
+          bossTapTimer = setTimeout(() => { bossTapCount = 0; }, 3500);
         }
       });
-    }
-
-    // Secret URL Parameter (?boss=1)
-    if (window.location.search.includes('boss=1')) {
-      isBossMode = true;
-      document.body.classList.add('boss-mode');
-    }
-
-    // Optional Voice Trigger
-    function _checkBossTrigger(q) {
-      const normalized = q.replace(/\s+/g, ' ').trim();
-      const phrases = [
-        'ബോസ് മോഡ് ഓൺ ഓൺ ഓൺ',
-        'ബോസ് മോഡ് ഓൺ ഓൺ',
-        'ബോസ് മോഡ് ഓൺ',
-        'ബോസ്മോട് ഓൺ',
-        'ബോസ് ഓൺ ഓൺ ഓൺ',
-        'ബോസ് മോഡ്',
-        'ഞാൻ ബോസ്',
-        'ഞാനാണ് ബോസ്',
-        'boss mode on on on',
-        'boss mode on on',
-        'boss mode on',
-        'boss mode',
-        'i am boss',
-        'i am the boss',
-        'बॉस मोड ऑन ऑन ऑन',
-        'बॉस मोड ऑन'
-      ];
-      return phrases.some(p => normalized.includes(p));
-    }
+    });
 
     async function getLiveWeather(raw, ml, hi) {
       try {
@@ -784,15 +748,6 @@
       const q = raw.toLowerCase();
       const ml = currentLang === 'ml-IN';
       const hi = currentLang === 'hi-IN';
-
-      if (_checkBossTrigger(q)) {
-        isBossMode = true;
-        document.body.classList.add('boss-mode');
-        showScene('👑', 'Boss Mode ON!', 'happy-jump', 4800);
-        if (ml) return "അയ്യോ ബോസേ! വണക്കം, വണക്കം! നമ്മുടെ സ്വന്തം ബോസ് വന്നല്ലോ! ബോസ് മോഡ് ഓൺ ആയിട്ടുണ്ട് — ചായ കുടിച്ചോ, വെതർ നോക്കണോ, തമാശ പറയണോ, അതോ എന്ത് സഹായമാണ് വേണ്ടത്?";
-        if (hi) return "अरे बॉस! स्वागत है! बॉस मोड ऑन हो गया है। आज क्या हाल है? चाय पी क्या, या क्या मदद चाहिए?";
-        return "Hey Boss! Boss Mode is now ON! Ready with jokes, live weather, memories, and anything you need. How are you today?";
-      }
 
       if (isBossMode) {
         if (has(q, ['customer mode', 'normal mode', 'boss mode off', 'കസ്റ്റമർ മോഡ്', 'നോർമൽ മോഡ്', 'ബോസ് മോഡ് ഓഫ്', 'नॉर्मल मोड'])) {
