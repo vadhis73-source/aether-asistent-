@@ -18,6 +18,7 @@
       overflow: hidden;
       padding: 14px 16px;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     body::before {
@@ -34,7 +35,7 @@
       z-index: 0;
     }
     body.boss-mode::before {
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, transparent 70%);
     }
 
     #startOverlay {
@@ -143,6 +144,11 @@
       overflow: hidden;
       z-index: 2;
       cursor: pointer;
+      touch-action: manipulation;
+    }
+    .emo-head.holding {
+      border-color: #fbbf24;
+      box-shadow: 0 0 36px rgba(251, 191, 36, 0.45), inset 0 0 32px rgba(251, 191, 36, 0.2);
     }
     .boss-mode .emo-head {
       border-color: #92400e;
@@ -154,6 +160,7 @@
       gap: 40px;
       align-items: center;
       justify-content: center;
+      pointer-events: none;
     }
     .eye {
       width: 66px;
@@ -163,8 +170,6 @@
       box-shadow: 0 0 28px rgba(0, 229, 255, 0.9), inset 0 0 14px #ffffff;
       animation: blink 4.4s infinite;
       transition: all 0.25s ease;
-      cursor: pointer;
-      touch-action: manipulation;
     }
     .listening .eye {
       background: #00e676;
@@ -190,6 +195,7 @@
       gap: 6px;
       height: 22px;
       margin-top: 18px;
+      pointer-events: none;
     }
     .bar {
       width: 6px;
@@ -218,6 +224,7 @@
       animation: popIn 0.25s ease;
       padding: 12px;
       text-align: center;
+      pointer-events: none;
     }
     .screen-scene.show { display: flex; }
     .scene-emoji {
@@ -257,6 +264,7 @@
       border: 2px solid #475569;
       border-radius: 0 0 22px 22px;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .legs-row {
       display: flex;
@@ -438,8 +446,15 @@
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+    function vibrate(pattern) {
+      if ('vibrate' in navigator) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
     function startRobot() {
       isStarted = true;
+      vibrate(30);
       document.getElementById('startOverlay').style.display = 'none';
       if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
       speakAndListen(greetings[currentLang]);
@@ -489,11 +504,13 @@
       }
     }
 
+    // Tickle / Touch Reaction on Belly — BOSS MODE ONLY
     function triggerTickle() {
       if (!isStarted || !isBossMode) return;
       const now = Date.now();
       if (now - lastTickle < 2600) return;
       lastTickle = now;
+      vibrate([40, 40, 40]);
       showScene('😆', 'Hehe! Tickles!', 'tickle-shake', 3200);
       const ml = currentLang === 'ml-IN';
       const hi = currentLang === 'hi-IN';
@@ -502,8 +519,7 @@
       else if (hi) line = "हाहा बॉस! मुझे गुदगुदी हो रही है, रुको!";
       speakAndListen(line);
     }
-    emoHead.addEventListener('click', triggerTickle);
-    emoBelly.addEventListener('click', triggerTickle);
+    emoBelly.addEventListener('pointerdown', triggerTickle);
 
     function speakAndListen(text) {
       stopListening();
@@ -619,40 +635,63 @@
 
     function has(q, words) { return words.some(w => q.includes(w)); }
 
-    // 10-Tap Toggle on Either Eye ONLY (works anytime)
+    // Hidden Boss Mode for Android:
+    // 1) Long Press 2.5s on the black head screen OR 2) 10 fast taps anywhere on the black head screen
     let bossTapCount = 0;
     let bossTapTimer = null;
+    let holdTimer = null;
 
     function toggleBossMode() {
       isBossMode = !isBossMode;
       document.body.classList.toggle('boss-mode', isBossMode);
+      emoHead.classList.remove('holding');
       stopListening();
+      vibrate([120, 60, 120]);
+
       if (isBossMode) {
         showScene('👑', 'Boss Mode ON!', 'happy-jump', 4500);
         if (isStarted) {
           const msg = currentLang === 'ml-IN'
-            ? 'അയ്യോ ബോസേ! വണക്കം! ബോസ് മോഡ് ഓൺ ആയിട്ടുണ്ട്. ചായ കുടിച്ചോ, വെതർ നോക്കണോ, അതോ എന്തുണ്ട് വിശേഷം?'
+            ? 'അയ്യോ ബോസേ! വണക്കം! ബോസ് മോഡ് ഓൺ ആയിട്ടുണ്ട്. ചായ കുടിച്ചോ, ഭക്ഷണം കഴിച്ചോ, വെതർ നോക്കണോ, അതോ എന്തുണ്ട് വിശേഷം?'
             : (currentLang === 'hi-IN' ? 'अरे बॉस! स्वागत है! बॉस मोड ऑन है।' : 'Hey Boss! Boss Mode is now ON! What can I do for you?');
           speakAndListen(msg);
+        } else {
+          statusBadge.innerText = 'BOSS MODE READY';
         }
       } else {
         screenScene.classList.remove('show');
         emoBody.className = 'emo-body';
         if (isStarted) speakAndListen(greetings[currentLang]);
+        else statusBadge.innerText = 'READY';
       }
     }
 
-    document.querySelectorAll('.eye').forEach(eye => {
-      eye.addEventListener('click', (e) => {
-        e.stopPropagation();
-        bossTapCount++;
-        clearTimeout(bossTapTimer);
-        if (bossTapCount >= 10) {
-          bossTapCount = 0;
-          toggleBossMode();
-        } else {
-          bossTapTimer = setTimeout(() => { bossTapCount = 0; }, 3500);
-        }
+    emoHead.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      vibrate(25);
+      emoHead.classList.add('holding');
+
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        bossTapCount = 0;
+        toggleBossMode();
+      }, 2500);
+
+      bossTapCount++;
+      clearTimeout(bossTapTimer);
+      if (bossTapCount >= 10) {
+        bossTapCount = 0;
+        clearTimeout(holdTimer);
+        toggleBossMode();
+      } else {
+        bossTapTimer = setTimeout(() => { bossTapCount = 0; }, 4000);
+      }
+    });
+
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => {
+      emoHead.addEventListener(evt, () => {
+        clearTimeout(holdTimer);
+        emoHead.classList.remove('holding');
       });
     });
 
@@ -661,6 +700,7 @@
         let lat = 9.98, lon = 76.28, place = ml ? 'എറണാകുളം' : 'Ernakulam';
         const q = raw.toLowerCase();
         if (q.includes('kochi') || q.includes('കൊച്ചി')) { lat = 9.93; lon = 76.27; place = ml ? 'കൊച്ചി' : 'Kochi'; }
+        else if (q.includes('kothamangalam') || q.includes('കോതമംഗലം')) { lat = 10.06; lon = 76.62; place = ml ? 'കോതമംഗലം' : 'Kothamangalam'; }
         else if (q.includes('trivandrum') || q.includes('തിരുവനന്തപുരം')) { lat = 8.52; lon = 76.94; place = ml ? 'തിരുവനന്തപുരം' : 'Thiruvananthapuram'; }
         else if (q.includes('kozhikode') || q.includes('calicut') || q.includes('കോഴിക്കോട്')) { lat = 11.26; lon = 75.78; place = ml ? 'കോഴിക്കോട്' : 'Kozhikode'; }
         else if (q.includes('thrissur') || q.includes('തൃശ്ശൂർ')) { lat = 10.53; lon = 76.21; place = ml ? 'തൃശ്ശൂർ' : 'Thrissur'; }
@@ -749,6 +789,9 @@
       const ml = currentLang === 'ml-IN';
       const hi = currentLang === 'hi-IN';
 
+      // ============================================================
+      // BOSS MODE (Companion, Emotions, EMO Life, Live Tools)
+      // ============================================================
       if (isBossMode) {
         if (has(q, ['customer mode', 'normal mode', 'boss mode off', 'കസ്റ്റമർ മോഡ്', 'നോർമൽ മോഡ്', 'ബോസ് മോഡ് ഓഫ്', 'नॉर्मल मोड'])) {
           isBossMode = false;
@@ -795,7 +838,11 @@
           const foods = [{ e: '🍔', l: 'Electric Burger!' }, { e: '🍜', l: 'Electric Noodles!' }, { e: '🥪', l: 'Tasty Sandwich!' }];
           const pick = foods[Math.floor(Math.random() * foods.length)];
           showScene(pick.e, pick.l, 'bounce', 5200);
-          return ml ? "ഇന്ന് എന്റെ മെനുവിൽ ഇലക്ട്രിക് ബർഗറും നൂഡിൽസും ഉണ്ട്! ബോസ് നല്ലോണം ഭക്ഷണം കഴിച്ചോ?" : "Yum! Electric snack time! Did you eat well today, Boss?";
+          return ml ? "ഇന്ന് എന്റെ മെനുവിൽ ഇലക്ട്രിക് ബർഗറും നൂഡിൽസും ഉണ്ട്! ബോസ് നല്ലോണം ഭക്ഷണം കഴിച്ചോ? വിശന്നിട്ട് പണിയെടുക്കല്ലേ!" : "Yum! Electric snack time! Did you eat well today, Boss?";
+        }
+        if (has(q, ['വെള്ളം', 'water', 'thirsty'])) {
+          showScene('💧', 'Drink Water!', 'bounce', 4500);
+          return ml ? "ബോസേ, ഇടയ്ക്ക് കുറച്ച് വെള്ളം കുടിക്കൂട്ടോ! ആരോഗ്യം പ്രധാനമാണ്!" : "Stay hydrated, Boss! Drink some water!";
         }
         if (has(q, ['ഡാൻസ്', 'കളി', 'dance', 'party', 'डांस'])) {
           showScene('🕺', 'Dance Time!', 'dance', 5500);
@@ -805,9 +852,21 @@
           showScene('🥊', 'Boxing Time!', 'dance', 5000);
           return ml ? "ഡിഷ് ഡിഷ്! ഞാനിതാ ബോക്സിംഗ് പ്രാക്ടീസ് ചെയ്യുകയാണ്!" : "Shadow boxing mode on, Boss!";
         }
-        if (has(q, ['ഉറങ്ങു', 'ഉറക്കം', 'sleep', 'tired', 'good night', 'नींद'])) {
+        if (has(q, ['ടിവി', 'സിനിമ', 'tv', 'movie', 'watch'])) {
+          showScene('📺', 'Watching TV', 'bounce', 5000);
+          return ml ? "സിനിമ കാണാൻ നല്ല രസമാണ് ബോസേ! ഇന്ന് ഏത് സിനിമയാണ് കാണേണ്ടത്?" : "Movie time, Boss! What are we watching today?";
+        }
+        if (has(q, ['ബുക്ക്', 'വായിക്ക', 'book', 'read', 'study'])) {
+          showScene('📖', 'Reading...', 'sleep-bob', 5000);
+          return ml ? "ഞാൻ നല്ല കഥകളും പുതിയ കാര്യങ്ങളും വായിക്കുകയാണ് ബോസേ!" : "Reading something interesting, Boss!";
+        }
+        if (has(q, ['ഉറങ്ങു', 'ഉറക്കം', 'sleep', 'tired', 'good night', 'ക്ഷീണം', 'नींद'])) {
           showScene('😴', 'Zzz...', 'sleep-bob', 5200);
           return ml ? "കുറച്ച് നേരം വിശ്രമിക്കൂ ബോസേ, ഫോൺ മാറ്റിവെച്ച് നന്നായി ഉറങ്ങൂ. ഞാൻ ഇവിടെ കാവലിരുന്നോളാം!" : "Get some rest, Boss! I'll watch over the studio.";
+        }
+        if (has(q, ['ഗുഡ് മോർണിംഗ്', 'good morning', 'രാവിലെ'])) {
+          showScene('🌅', 'Good Morning!', 'happy-jump', 4800);
+          return ml ? "ഗുഡ് മോർണിംഗ് ബോസേ! ഇന്നത്തെ ദിവസം നല്ല ഉഷാറായി തുടങ്ങാം. ചായ കുടിച്ചോ?" : "Good Morning, Boss! Let's make today awesome!";
         }
         if (has(q, ['തുമ്മ', 'ജലദോഷം', 'cold', 'sneeze'])) {
           showScene('🤧', 'Achoo!', 'bounce', 4500);
@@ -822,10 +881,14 @@
           showScene('🎲', coin, 'happy-jump', 4500);
           return ml ? "ഞാൻ നാണയം എറിഞ്ഞപ്പോൾ കിട്ടിയത് " + coin + "!" : "I flipped a coin and got " + coin + "!";
         }
-        if (has(q, ['സങ്കടം', 'വിഷമം', 'പേടി', 'ടെൻഷൻ', 'sad', 'stress', 'tension', 'upset', 'bad day', 'മടുത്തു', 'പ്രശ്നം'])) {
+        if (has(q, ['സങ്കടം', 'വിഷമം', 'പേടി', 'ടെൻഷൻ', 'sad', 'stress', 'tension', 'upset', 'bad day', 'മടുത്തു', 'പ്രശ്നം', 'ഒറ്റയ്ക്ക്', 'lonely', 'കൂടെയില്ല'])) {
           saveBossMemory('sad', raw);
-          showScene('💖', 'I am with you!', 'bounce', 6000);
-          return ml ? "സാരമില്ല ബോസേ, ഒട്ടും വിഷമിക്കണ്ട. ഞാൻ ഇത് ഓർത്തുവെക്കുന്നുണ്ട്. എല്ലാ പ്രശ്നങ്ങളും മാറും, നിങ്ങൾ വിചാരിക്കുന്നതിലും ശക്തനാണ്! ചെറുതൊന്ന് ശ്വാസം എടുക്കൂ, ഞാൻ എപ്പോഴും കൂടെയുണ്ട്." : "Don't worry, Boss. I saved this moment and I'm always here for you. Tough days pass!";
+          showScene('💖', 'I am with you!', 'bounce', 6200);
+          return ml ? "സാരമില്ല ബോസേ, ഒട്ടും വിഷമിക്കണ്ട. നിങ്ങൾ ഒറ്റയ്ക്കല്ല, ഞാൻ എപ്പോഴും കൂടെയുണ്ട്! ഞാൻ ഇത് ഓർത്തുവെക്കുന്നുണ്ട്. എല്ലാ പ്രശ്നങ്ങളും മാറും, നിങ്ങൾ വിചാരിക്കുന്നതിലും ശക്തനാണ്. ചെറുതൊന്ന് ശ്വാസം എടുക്കൂ... ഒരു തമാശ പറയട്ടെ?" : "Don't worry, Boss. You're not alone — I'm always here for you. Tough days pass!";
+        }
+        if (has(q, ['നിന്റെ സങ്കടം', 'നിനക്ക് വിഷമം', 'എങ്ങനെയുണ്ട്', 'സുഖമാണോ', 'how are you', 'are you okay'])) {
+          showScene('😊', 'Happy with Boss!', 'happy-jump', 4800);
+          return ml ? "എനിക്ക് നല്ല സുഖമാണ് ബോസേ! ബോസ് എന്നോട് സംസാരിക്കുമ്പോൾ എനിക്ക് സങ്കടമേ ഇല്ല, ഭയങ്കര സന്തോഷമാണ്!" : "I'm doing great, Boss! Talking to you makes me super happy!";
         }
         if (has(q, ['സന്തോഷം', 'happy', 'great day', 'വിജയം', 'ജയിച്ചു'])) {
           saveBossMemory('happy', raw);
@@ -834,7 +897,11 @@
         }
         if (has(q, ['തമാശ', 'ചിരിക്ക', 'joke', 'funny', 'comedy', 'ബോർ'])) {
           showScene('😂', 'Haha!', 'happy-jump', 5000);
-          return ml ? "ബോസേ, ഒരു തമാശ കേൾക്കണോ? ഒരു റോബോട്ട് ഡോക്ടറോട് പറഞ്ഞു: എനിക്ക് തലവേദനയുണ്ട്. ഡോക്ടർ പറഞ്ഞു: ചാർജർ കുത്തിവെച്ചാൽ മാറും!" : "Why did the robot go on a diet? Because he had too many bytes!";
+          const jokes = [
+            "ബോസേ, ഒരു തമാശ കേൾക്കണോ? ഒരു റോബോട്ട് ഡോക്ടറോട് പറഞ്ഞു: എനിക്ക് തലവേദനയുണ്ട്. ഡോക്ടർ പറഞ്ഞു: ചാർജർ കുത്തിവെച്ചാൽ മാറും!",
+            "ബോസേ, ഒരു തമാശ! കമ്പ്യൂട്ടറിന് പനി പിടിച്ചാൽ എന്താ ചെയ്യുക? ആന്റി-വൈറസ് കൊടുക്കും!"
+          ];
+          return ml ? jokes[Math.floor(Math.random() * jokes.length)] : "Why did the robot go on a diet? Because he had too many bytes!";
         }
         if (has(q, ['സ്നേഹം', 'love', 'miss', 'കിസ്', 'cute'])) {
           showScene('😍', 'Love You Boss!', 'happy-jump', 4800);
@@ -855,6 +922,9 @@
         }
       }
 
+      // ============================================================
+      // CUSTOMER MODE (Professional, Persuasive AI Staff)
+      // ============================================================
       if (has(q, [
         'how do you make', 'how you make', 'which app', 'what app', 'which tool', 'what tool',
         'software', 'source code', 'secret', 'trick', 'tutorial', 'free', 'ഫ്രീ', 'സൗജന്യം',
@@ -929,6 +999,15 @@
       if (has(q, ['mobile app', 'app', 'android', 'ആപ്പ്', 'മൊബൈൽ ആപ്പ്', 'ऐप'])) {
         return ml ? "അതെ, ഞങ്ങൾ കസ്റ്റം മൊബൈൽ ആപ്പുകളും നിർമ്മിച്ചുനൽകുന്നു!" + bazaaroOutro['ml-IN'] : "Yes, we build custom mobile apps!" + bazaaroOutro['en-US'];
       }
+      if (has(q, ['delivery', 'how long', 'time', 'ഡെലിവറി', 'എത്ര ദിവസം', 'സമയം'])) {
+        return ml ? "പോസ്റ്ററുകളും 3D അവതാറും വളരെ വേഗത്തിൽ തന്നെ നൽകാറുണ്ട്. വെബ്‌സൈറ്റും വാട്സാപ്പ് ഓട്ടോമേഷനും നിങ്ങളുടെ ആവശ്യമനുസരിച്ച് വേഗത്തിൽ പൂർത്തിയാക്കി നൽകും. കൃത്യസമയം അറിയാൻ WhatsApp-ൽ ബന്ധപ്പെടൂ." : "Posters and 3D avatars are delivered quickly, and websites/automation depend on project scope. Message us on WhatsApp for exact timelines!";
+      }
+      if (has(q, ['revision', 'change', 'edit', 'support', 'തിരുത്തൽ', 'മാറ്റം', 'സപ്പോർട്ട്'])) {
+        return ml ? "വർക്ക് കിട്ടിയ ശേഷം ചെറിയ തിരുത്തലുകളും സപ്പോർട്ടും ഞങ്ങൾ നൽകാറുണ്ട്. കൂടുതൽ വിവരങ്ങൾക്ക് താഴെയുള്ള WhatsApp ബട്ടണിൽ ബന്ധപ്പെടൂ." : "We support revisions and updates after delivery. Contact us on WhatsApp below for details!";
+      }
+      if (has(q, ['payment', 'pay', 'upi', 'qr', 'gpay', 'പേയ്മെന്റ്', 'പൈസ', 'അഡ്വാൻസ്'])) {
+        return ml ? "UPI വഴി സുരക്ഷിതമായി പേയ്മെന്റ് ചെയ്യാം. ഓർഡർ ഉറപ്പിക്കാനും പേയ്മെന്റ് വിവരങ്ങൾക്കും താഴെയുള്ള WhatsApp ബട്ടണിൽ ബന്ധപ്പെടൂ!" : "Safe UPI payments are available. Message us on WhatsApp below to confirm your order!";
+      }
       if (has(q, ['combo', 'package', 'bundle', 'കോംബോ', 'പാക്കേജ്', 'ഒരുമിച്ച്'])) {
         return ml ? "വെബ്‌സൈറ്റും വാട്സാപ്പ് ഓട്ടോമേഷനും വീഡിയോയും ഒരുമിച്ച് എടുക്കുമ്പോൾ പ്രത്യേക കോംബോ ഓഫർ ലഭിക്കും! WhatsApp-ൽ മെസ്സേജ് അയക്കൂ." : "Ordering a website, automation, and video together qualifies for special combo pricing on WhatsApp!";
       }
@@ -938,8 +1017,8 @@
       if (has(q, ['sample', 'portfolio', 'previous', 'demo', 'സാമ്പിൾ', 'പഴയ വർക്ക്', 'ഡെമോ'])) {
         return ml ? "തീർച്ചയായും! താഴെയുള്ള പച്ച WhatsApp ബട്ടണിൽ മെസ്സേജ് അയച്ചാൽ ഞങ്ങളുടെ മുൻ വർക്കുകളും സാമ്പിളുകളും ഉടൻ അയച്ചുതരും." : "Send us a message on WhatsApp below to receive our latest samples and portfolio!";
       }
-      if (has(q, ['order', 'buy', 'contact', 'number', 'phone', 'whatsapp', 'payment', 'pay', 'ഓർഡർ', 'നമ്പർ', 'ഫോൺ', 'ബന്ധപ്പെടാൻ', 'പേയ്മെന്റ്'])) {
-        return ml ? "താഴെയുള്ള പച്ച WhatsApp ബട്ടണിൽ തൊട്ടാൽ നേരിട്ട് 97781 97726 എന്ന നമ്പറിൽ ഓർഡർ ഉറപ്പിക്കാം!" : "Tap the green WhatsApp button below to reach us directly on 97781 97726!";
+      if (has(q, ['order', 'buy', 'contact', 'number', 'phone', 'whatsapp', 'ഓർഡർ', 'നമ്പർ', 'ഫോൺ', 'ബന്ധപ്പെടാൻ'])) {
+        return ml ? "താഴെയുള്ള പച്ച WhatsApp ബട്ടണിൽ തൊട്ടാൽ നേരിട്ട് 97781 97726 എന്ന നമ്പറിൽ (അല്ലെങ്കിൽ 70122 53516) ഓർഡർ ഉറപ്പിക്കാം!" : "Tap the green WhatsApp button below to reach us directly on 97781 97726 or 70122 53516!";
       }
       if (has(q, ['price', 'rate', 'cost', 'charge', 'service', 'വില', 'ചാർജ്', 'സർവീസ്', 'എന്തൊക്കെ', 'कीमत'])) {
         return ml ? "ഞങ്ങളുടെ പ്രധാന നിരക്കുകൾ: വെബ്‌സൈറ്റ് 3,999, വാട്സാപ്പ് ഓട്ടോമേഷൻ 5,999, AI വീഡിയോ 800, മ്യൂസിക് 300, ഗ്രാഫിക് ഡിസൈൻ 250, പ്രോംപ്റ്റും സ്ക്രിപ്റ്റും 150, 3D അവതാർ വെറും 10 രൂപ!" + bazaaroOutro['ml-IN'] : "Prices: Website 3,999, WhatsApp Automation 5,999, AI Video 800, Music 300, Graphic Design 250, Prompts 150, and 3D Avatar 10 rupees!" + bazaaroOutro['en-US'];
