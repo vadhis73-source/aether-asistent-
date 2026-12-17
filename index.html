@@ -20,7 +20,6 @@
       user-select: none;
     }
 
-    /* Ambient Glow */
     body::before {
       content: "";
       position: fixed;
@@ -38,7 +37,6 @@
       background: radial-gradient(circle, rgba(251, 191, 36, 0.18) 0%, transparent 70%);
     }
 
-    /* Start Overlay */
     #startOverlay {
       position: fixed;
       inset: 0;
@@ -67,7 +65,6 @@
       box-shadow: 0 0 36px rgba(0, 229, 255, 0.5);
     }
 
-    /* Top Bar */
     .top-bar {
       width: 100%;
       max-width: 660px;
@@ -92,7 +89,6 @@
     }
     .lang-btns button.active { background: #00e5ff; color: #020617; }
 
-    /* Stage */
     .stage {
       flex: 1;
       display: flex;
@@ -112,7 +108,6 @@
       transition: transform 0.25s ease;
     }
 
-    /* Headphones */
     .headphones {
       position: absolute;
       top: 48px;
@@ -133,7 +128,6 @@
     }
     .boss-mode .ear-cup { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.55); }
 
-    /* Head / Glossy Black Screen */
     .emo-head {
       position: relative;
       width: min(296px, 80vw);
@@ -155,7 +149,6 @@
       box-shadow: 0 18px 50px rgba(251, 191, 36, 0.25), inset 0 0 34px rgba(251, 191, 36, 0.16);
     }
 
-    /* Eyes */
     .face-eyes {
       display: flex;
       gap: 40px;
@@ -189,7 +182,6 @@
       box-shadow: 0 0 34px rgba(244, 114, 182, 0.95), inset 0 0 14px #fff;
     }
 
-    /* Mouth Soundwave */
     .mouth {
       display: flex;
       align-items: center;
@@ -211,7 +203,6 @@
     .speaking .bar:nth-child(4) { animation-delay: 0.24s; }
     .speaking .bar:nth-child(5) { animation-delay: 0.12s; }
 
-    /* Activity Screen Overlay */
     .screen-scene {
       position: absolute;
       inset: 0;
@@ -240,7 +231,6 @@
     }
     .boss-mode .scene-label { color: #fde68a; }
 
-    /* Sleek Arms & Legs */
     .torso-row {
       display: flex;
       align-items: flex-start;
@@ -279,7 +269,6 @@
       border-radius: 10px 10px 16px 16px;
     }
 
-    /* Animations */
     .emo-body.bounce { animation: bodyBounce 0.55s infinite ease-in-out alternate; }
     .emo-body.dance { animation: bodyDance 0.45s infinite ease-in-out alternate; }
     .emo-body.dance .arm.left { animation: armWaveL 0.45s infinite alternate; }
@@ -311,7 +300,6 @@
     }
     @keyframes sadDrop { from { transform: translateY(0) scale(1); } to { transform: translateY(8px) scale(0.96); } }
 
-    /* Status & Subtitles */
     .status-badge {
       font-size: 0.78rem;
       font-weight: 700;
@@ -335,7 +323,6 @@
       min-height: 54px;
     }
 
-    /* Bottom WhatsApp Button */
     .wa-link {
       width: 100%;
       max-width: 440px;
@@ -419,7 +406,6 @@
     let sceneTimer = null;
     let lastTickle = 0;
 
-    // Silence timeout buffer (waits until user finishes speaking)
     let accumulatedText = '';
     let silenceTimer = null;
     const SILENCE_DELAY_MS = 2400;
@@ -479,7 +465,6 @@
       }, duration);
     }
 
-    // Save private Boss memories in browser localStorage
     function saveBossMemory(type, text) {
       try {
         const list = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
@@ -502,7 +487,6 @@
       }
     }
 
-    // Tickle / Touch Reaction — BOSS MODE ONLY
     function triggerTickle() {
       if (!isStarted || !isBossMode) return;
       const now = Date.now();
@@ -633,27 +617,22 @@
 
     function has(q, words) { return words.some(w => q.includes(w)); }
 
-    // Hidden trigger list decoded only at runtime
     const _k = [
-      '4LSV4LWG4LSo4LWL',
-      '4LSV4LWG4LSo4LWK',
-      '4LS44LWG4LSo4LWL',
-      'emVubw==',
-      'c2Vubw==',
-      'eGVubw==',
-      'dml6YW5v',
-      'dmlzYW5v'
+      '\u0d06\u0d26\u0d3f\u0d7d',
+      '\u0d06\u0d26\u0d3f\u0d32\u0d4d',
+      '\u0d06\u0d27\u0d3f\u0d7d',
+      '\u0d06\u0d27\u0d3f\u0d32\u0d4d',
+      '\u0d05\u0d26\u0d3f\u0d7d',
+      'adhil',
+      'adil',
+      'aadhil',
+      'aadil',
+      'adeel'
     ];
     function _checkKey(q) {
-      return _k.some(b => {
-        try { return q.includes(decodeURIComponent(escape(atob(b)))); }
-        catch { return false; }
-      });
+      return _k.some(w => q.includes(w));
     }
 
-    // ---- BOSS MODE LIVE UTILITIES ----
-
-    // 1. Live Weather (Open-Meteo, free, no API key)
     async function getLiveWeather(raw, ml, hi) {
       try {
         let lat = 9.98, lon = 76.28, place = ml ? 'എറണാകുളം' : 'Ernakulam';
@@ -686,7 +665,6 @@
       }
     }
 
-    // 2. Simple Safe Math Calculator
     function tryBossMath(raw, ml) {
       const cleaned = raw.replace(/plus|കൂട്ടുക|പ്ലസ്/gi, '+')
         .replace(/minus|കുറയ്ക്കുക|മൈനസ്/gi, '-')
@@ -705,7 +683,6 @@
       return ml ? `ബോസേ, ഇതിന്റെ ഉത്തരം ${ans} ആണ്!` : `Boss, the answer is ${ans}!`;
     }
 
-    // 3. Free Wikipedia Summary Lookup for Boss Mode Open Questions
     async function askWikipedia(raw, ml) {
       const clean = raw
         .replace(/എന്താണ്|ആരാണ്|എവിടെയാണ്|കുറിച്ച്|പറയൂ|പറയാമോ|വിവരിക്കാമോ|what is|who is|where is|tell me about|explain|के बारे में|क्या है|कौन है/gi, '')
@@ -749,7 +726,6 @@
       const ml = currentLang === 'ml-IN';
       const hi = currentLang === 'hi-IN';
 
-      // Private Boss Mode Trigger
       if (_checkKey(q)) {
         isBossMode = true;
         document.body.classList.add('boss-mode');
@@ -759,9 +735,6 @@
         return "Hey Boss! Welcome back! Tea break, live weather, or anything else you need?";
       }
 
-      // ============================================================
-      // BOSS MODE ONLY FEATURES (Hidden completely from regular users)
-      // ============================================================
       if (isBossMode) {
         if (has(q, ['customer mode', 'normal mode', 'കസ്റ്റമർ മോഡ്', 'നോർമൽ മോഡ്', 'नॉर्मल मोड'])) {
           isBossMode = false;
@@ -770,12 +743,10 @@
           return greetings[currentLang];
         }
 
-        // Live Weather
         if (has(q, ['വെതർ', 'കാലാവസ്ഥ', 'മഴ', 'വെയിൽ', 'ചൂട്', 'weather', 'rain', 'temperature', 'forecast', 'मौसम', 'बारिश'])) {
           return await getLiveWeather(raw, ml, hi);
         }
 
-        // Live Time, Date & Day
         if (has(q, ['സമയം', 'മണി', 'തീയതി', 'ദിവസം', 'ആഴ്ച', 'time', 'date', 'today', 'day', 'समय', 'तारीख'])) {
           const now = new Date();
           const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
@@ -786,24 +757,20 @@
           return `Boss, it is ${timeStr}, and today is ${dateStr}.`;
         }
 
-        // Emergency Help Numbers (India/Kerala)
         if (has(q, ['എമർജൻസി', 'പോലീസ്', 'ആംബുലൻസ്', 'ഫയർ', 'സഹായം', 'അത്യാവശ്യം', 'emergency', 'police', 'ambulance', 'fire', 'help number'])) {
           showScene('🚨', '112 • 100 • 108', 'bounce', 6500);
           if (ml) return "ബോസേ, അത്യാവശ്യ നമ്പറുകൾ: ഏകീകൃത എമർജൻസി 112, പോലീസ് 100, ഫയർ ഫോഴ്സ് 101, ആംബുലൻസ് 108. എന്തെങ്കിലും പ്രശ്നമുണ്ടോ? വേഗം വിളിച്ചോളൂ!";
           return "Boss, emergency numbers in India: Unified Emergency 112, Police 100, Fire 101, Ambulance 108.";
         }
 
-        // Quick Math
         const mathAns = tryBossMath(raw, ml);
         if (mathAns) return mathAns;
 
-        // Memory Recall
         if (has(q, ['സേവ് ചെയ്തത്', 'ഓർമ്മയുണ്ടോ', 'കഴിഞ്ഞ പ്രാവശ്യം', 'memory', 'remember', 'saved'])) {
           showScene('🧠', 'Memory Recall', 'bounce', 4500);
           return recallBossMemories(ml);
         }
 
-        // EMO Fun Life & Emotions
         if (has(q, ['ചായ', 'കാപ്പി', 'tea', 'coffee', 'chai', 'चाय'])) {
           saveBossMemory('happy', raw);
           showScene('☕', 'Chai Time!', 'bounce', 5200);
@@ -874,11 +841,6 @@
         }
       }
 
-      // ============================================================
-      // PROFESSIONAL CUSTOMER MODE (Studio Details Only)
-      // ============================================================
-
-      // 1. Secret Apps / Tools / Free / How-it-is-made Rule
       if (has(q, [
         'how do you make', 'how you make', 'which app', 'what app', 'which tool', 'what tool',
         'software', 'source code', 'secret', 'trick', 'tutorial', 'free', 'ഫ്രീ', 'സൗജന്യം',
@@ -890,21 +852,18 @@
         return "Sorry, I'm not permitted to share which tools or methods we use. Please contact our boss directly on WhatsApp below!" + bazaaroOutro['en-US'];
       }
 
-      // 2. Customer Asking for Their Own AI Robot / Shop Assistant
       if (has(q, ['robot', 'assistant', 'my shop', 'for my business', 'like you', 'റോബോട്ട്', 'അസിസ്റ്റന്റ്', 'ഇതുപോലെ', 'കടയ്ക്ക് വേണ്ടി', 'എനിക്ക് ഉണ്ടാക്കി', 'रोबोट'])) {
         if (ml) return "തീർച്ചയായും! നിങ്ങളുടെ കടയ്ക്കോ, സൂപ്പർമാർക്കറ്റിനോ, ഹോട്ടലിനോ, അല്ലെങ്കിൽ ബിസിനസ്സിനോ വേണ്ടി ഇതുപോലെ സ്മാർട്ടായ ഒരു AI റോബോട്ട് അസിസ്റ്റന്റിനെ ഞങ്ങൾ കസ്റ്റമായി ട്രെയിൻ ചെയ്ത് നിർമ്മിച്ചുനൽകും! ഇതിന്റെ വിലയും ഡെമോയും അറിയാൻ താഴെയുള്ള പച്ച WhatsApp ബട്ടണിൽ ബോസിനോട് സംസാരിക്കൂ." + bazaaroOutro['ml-IN'];
         if (hi) return "बिल्कुल! हम आपकी दुकान या बिजनेस के लिए मेरे जैसा स्मार्ट AI रोबोट असिस्टेंट तैयार कर सकते हैं। कीमत जानने के लिए नीचे WhatsApp बटन पर संपर्क करें!";
         return "Yes! We can build and train a custom smart AI robot assistant just like me for your shop or business. Tap the WhatsApp button below to speak with our boss for pricing!" + bazaaroOutro['en-US'];
       }
 
-      // 3. BAZAARO App Question
       if (has(q, ['bazaaro', 'bazaro', 'ബസാരോ', 'ബസാറോ', 'വാർത്ത', 'news app', 'app demo'])) {
         if (ml) return "ഞങ്ങളുടെ BAZAARO എന്ന ആപ്പിൽ വാർത്തകൾ ഉൾപ്പെടെ നിരവധി മികച്ച ഫീച്ചറുകളുണ്ട്. അതുപോലെയുള്ള കസ്റ്റം ആപ്പുകൾ നിങ്ങളുടെ ബിസിനസ്സിന് വേണ്ടി നിർമ്മിക്കാൻ താല്പര്യമുണ്ടെങ്കിൽ താഴെയുള്ള WhatsApp ബട്ടണിൽ ക്ലിക്ക് ചെയ്ത് ബോസിനോട് ചോദിക്കാം!";
         if (hi) return "हमारे BAZAARO ऐप में न्यूज़ और कई शानदार फीचर्स हैं। ऐसा ही ऐप बनवाना चाहते हैं तो नीचे WhatsApp बटन पर क्लिक करके बॉस से बात करें!";
         return "Our BAZAARO app includes news and many great features. If you're interested in building a similar app for your business, tap the WhatsApp button below to talk to our boss!";
       }
 
-      // 4. Polite Greetings, Thanks, Praise, Scolding
       if (has(q, ['thank', 'നന്ദി', 'താങ്ക്', 'धन्यवाद', 'शुक्रिया'])) {
         if (ml) return "യു ആർ വെൽക്കം! ഏദർ എഐ ക്രിയേറ്റീവ് സ്റ്റുഡിയോയെക്കുറിച്ച് ഇനി എന്തൊക്കെ അറിയണം?" + bazaaroOutro['ml-IN'];
         return "You're welcome! What else would you like to know about Aether AI Creative Studio?";
@@ -923,7 +882,6 @@
         return ml ? "നന്ദി! എന്തെങ്കിലും ആവശ്യമുണ്ടെങ്കിൽ താഴെയുള്ള WhatsApp ബട്ടണിൽ ബന്ധപ്പെടൂ." + bazaaroOutro['ml-IN'] : "Thank you for visiting! Message us on WhatsApp anytime.";
       }
 
-      // 5. About Studio & Location
       if (has(q, ['where', 'location', 'place', 'address', 'എവിടെ', 'സ്ഥലം', 'നാട്', 'അഡ്രസ്', 'पता'])) {
         if (ml) return "കേരളത്തിൽ എറണാകുളം ജില്ലയിലാണ് ഞങ്ങളുടെ സ്റ്റുഡിയോ പ്രവർത്തിക്കുന്നത്. പിൻകോഡ് 686691. എല്ലാ വർക്കുകളും ഓൺലൈനായി ലോകത്ത് എവിടെയുള്ളവർക്കും ഞങ്ങൾ കൃത്യസമയത്ത് ചെയ്തുകൊടുക്കും!";
         return "Our studio operates from Ernakulam district, Kerala (PIN 686691), serving clients online worldwide.";
@@ -933,7 +891,6 @@
         return "We are Aether AI Creative Studio! We specialize in websites, WhatsApp automation, custom AI robot assistants, AI videos, posters, music, 3D avatars, and mobile apps." + bazaaroOutro['en-US'];
       }
 
-      // 6. Core Services & Pricing
       if (has(q, ['automation', 'chatbot', 'bot', 'auto reply', 'ഓട്ടോമേഷൻ', 'ബോട്ട്', 'ഓട്ടോ റിപ്ലൈ', 'ऑटोमेशन'])) {
         return ml ? "നിങ്ങളുടെ കസ്റ്റമേഴ്‌സിന് തനിയെ മറുപടി നൽകാനും ഓർഡറുകൾ നഷ്ടപ്പെടാതെ എടുക്കാനും വാട്സാപ്പ് & AI ഓട്ടോമേഷൻ സെറ്റപ്പ് 5,999 രൂപയ്ക്ക് ഞങ്ങൾ ചെയ്തുതരും! താഴെയുള്ള WhatsApp ബട്ടണിൽ ബുക്ക് ചെയ്യാം." : "Our WhatsApp & AI Automation setup is 5,999 rupees. Never miss a customer message or order again!";
       }
@@ -974,14 +931,12 @@
         return ml ? "ഞങ്ങളുടെ പ്രധാന നിരക്കുകൾ: വെബ്‌സൈറ്റ് 3,999, വാട്സാപ്പ് ഓട്ടോമേഷൻ 5,999, AI വീഡിയോ 800, മ്യൂസിക് 300, ഗ്രാഫിക് ഡിസൈൻ 250, പ്രോംപ്റ്റും സ്ക്രിപ്റ്റും 150, 3D അവതാർ വെറും 10 രൂപ!" + bazaaroOutro['ml-IN'] : "Prices: Website 3,999, WhatsApp Automation 5,999, AI Video 800, Music 300, Graphic Design 250, Prompts 150, and 3D Avatar 10 rupees!" + bazaaroOutro['en-US'];
       }
 
-      // BOSS MODE OPEN-QUESTION FALLBACK (Wikipedia General Knowledge)
       if (isBossMode) {
         const wikiAns = await askWikipedia(raw, ml);
         if (wikiAns) return wikiAns;
         return ml ? "ബോസേ, ആ ചോദ്യത്തിന് എനിക്ക് ഇപ്പോൾ കൃത്യമായ വിവരം കിട്ടിയില്ല. പക്ഷെ വേറെ എന്തെങ്കിലും സ്ഥലമോ വിഷയമോ ആണെങ്കിൽ ഒന്ന് മാറ്റി ചോദിച്ചാൽ ഞാൻ സെർച്ച് ചെയ്ത് പറഞ്ഞുതരാം!" : "Boss, I couldn't find an exact answer for that right now. Try rephrasing the topic and I'll look it up!";
       }
 
-      // CUSTOMER MODE DEFAULT FALLBACK
       if (ml) return "ഞങ്ങൾ വെബ്‌സൈറ്റ്, വാട്സാപ്പ് ഓട്ടോമേഷൻ, ഇതുപോലുള്ള AI റോബോട്ട് അസിസ്റ്റന്റുകൾ, AI വീഡിയോ, മ്യൂസിക്, പോസ്റ്റർ, 3D അവതാർ, പ്രോംപ്റ്റുകൾ, മൊബൈൽ ആപ്പുകൾ എന്നിവ ചെയ്യുന്നു. ഏതിനെക്കുറിച്ചാണ് കൂടുതൽ അറിയേണ്ടത്?" + bazaaroOutro['ml-IN'];
       if (hi) return "हम वेबसाइट, WhatsApp ऑटोमेशन, AI रोबोट असिस्टेंट, AI वीडियो, म्यूजिक, पोस्टर, 3D अवतार और मोबाइल ऐप बनाते हैं।" + bazaaroOutro['hi-IN'];
       return "We build Websites, WhatsApp Automation, smart AI robot assistants, AI Videos, Music, Posters, 3D Avatars, Prompts, and Mobile Apps. What would you like to explore?" + bazaaroOutro['en-US'];
