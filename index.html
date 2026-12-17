@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Aether AI Live Robot</title>
+  <title>Aether AI Creative Studio - Smart AI Assistant</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at center, #0d1b2a 0%, #05080f 100%);
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 65%, #000000 100%);
       color: #e0f7fa;
       height: 100dvh;
       width: 100vw;
@@ -16,172 +16,339 @@
       align-items: center;
       justify-content: space-between;
       overflow: hidden;
-      padding: 20px;
+      padding: 14px 16px;
+      user-select: none;
+    }
+
+    /* Ambient Glow */
+    body::before {
+      content: "";
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.12) 0%, transparent 70%);
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body.boss-mode::before {
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.18) 0%, transparent 70%);
     }
 
     /* Start Overlay */
     #startOverlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 15, 0.96);
+      background: rgba(2, 6, 23, 0.97);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 100;
       text-align: center;
-      gap: 20px;
+      gap: 18px;
       padding: 24px;
     }
-    #startOverlay h1 { font-size: 1.8rem; color: #00e5ff; letter-spacing: 1px; }
-    #startOverlay p { color: #90caf9; font-size: 1rem; max-width: 300px; line-height: 1.5; }
+    #startOverlay h1 { font-size: 1.75rem; color: #00e5ff; letter-spacing: 1.2px; }
+    #startOverlay .tagline { color: #7dd3fc; font-size: 0.86rem; letter-spacing: 2.5px; text-transform: uppercase; }
+    #startOverlay p { color: #cbd5e1; font-size: 0.96rem; max-width: 340px; line-height: 1.55; }
     .start-btn {
-      background: linear-gradient(135deg, #00e5ff, #0077ff);
-      color: #05080f;
+      background: linear-gradient(135deg, #00e5ff, #2563eb);
+      color: #ffffff;
       border: none;
-      padding: 18px 42px;
+      padding: 16px 44px;
       border-radius: 50px;
-      font-size: 1.2rem;
+      font-size: 1.12rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 0 30px rgba(0, 229, 255, 0.5);
+      box-shadow: 0 0 36px rgba(0, 229, 255, 0.5);
     }
 
     /* Top Bar */
     .top-bar {
       width: 100%;
-      max-width: 600px;
+      max-width: 660px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
+      z-index: 10;
     }
-    .brand { font-weight: 800; font-size: 0.95rem; color: #00e5ff; letter-spacing: 0.5px; }
-    .lang-btns { display: flex; gap: 6px; }
+    .brand { font-weight: 800; font-size: 0.88rem; color: #00e5ff; letter-spacing: 0.8px; }
+    .lang-btns { display: flex; gap: 5px; }
     .lang-btns button {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e0f7fa;
-      border: 1px solid rgba(0, 229, 255, 0.3);
-      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      padding: 5px 11px;
       border-radius: 20px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
     }
-    .lang-btns button.active {
-      background: #00e5ff;
-      color: #05080f;
-    }
+    .lang-btns button.active { background: #00e5ff; color: #020617; }
 
-    /* Robot Stage */
-    .robot-stage {
+    /* Stage */
+    .stage {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 32px;
       width: 100%;
+      gap: 14px;
+      z-index: 5;
     }
-    .eyes {
+
+    .emo-body {
+      position: relative;
       display: flex;
-      gap: 50px;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.25s ease;
+    }
+
+    /* Headphones */
+    .headphones {
+      position: absolute;
+      top: 48px;
+      width: min(322px, 88vw);
+      height: 76px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .ear-cup {
+      width: 24px;
+      height: 76px;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 2px solid #00e5ff;
+      border-radius: 12px;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+    }
+    .boss-mode .ear-cup { border-color: #fbbf24; box-shadow: 0 0 18px rgba(251, 191, 36, 0.55); }
+
+    /* Head / Glossy Black Screen */
+    .emo-head {
+      position: relative;
+      width: min(296px, 80vw);
+      height: min(218px, 56vw);
+      background: radial-gradient(circle at 30% 20%, #0f172a 0%, #000000 58%);
+      border: 5px solid #334155;
+      border-radius: 44px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.9), inset 0 0 32px rgba(0, 229, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 2;
+      cursor: pointer;
+    }
+    .boss-mode .emo-head {
+      border-color: #92400e;
+      box-shadow: 0 18px 50px rgba(251, 191, 36, 0.25), inset 0 0 34px rgba(251, 191, 36, 0.16);
+    }
+
+    /* Eyes */
+    .face-eyes {
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      justify-content: center;
     }
     .eye {
-      width: 96px;
-      height: 118px;
+      width: 66px;
+      height: 80px;
       background: #00e5ff;
-      border-radius: 48px;
-      box-shadow: 0 0 40px rgba(0, 229, 255, 0.75), inset 0 0 20px #ffffff;
-      animation: blink 4.2s infinite;
-      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+      border-radius: 28px;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.9), inset 0 0 14px #ffffff;
+      animation: blink 4.4s infinite;
+      transition: all 0.25s ease;
     }
     .listening .eye {
       background: #00e676;
-      box-shadow: 0 0 45px rgba(0, 230, 118, 0.85), inset 0 0 20px #ffffff;
-      transform: scale(1.07);
+      box-shadow: 0 0 32px rgba(0, 230, 118, 0.92), inset 0 0 14px #ffffff;
+      transform: scale(1.06);
     }
     .speaking .eye {
-      background: #40c4ff;
-      box-shadow: 0 0 50px rgba(64, 196, 255, 0.95), inset 0 0 22px #ffffff;
+      background: #38bdf8;
+      box-shadow: 0 0 34px rgba(56, 189, 248, 0.96), inset 0 0 16px #ffffff;
     }
-    @keyframes blink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.08); }
+    .boss-mode .eye {
+      background: #fbbf24;
+      box-shadow: 0 0 32px rgba(251, 191, 36, 0.92), inset 0 0 14px #fffbeb;
+    }
+    .boss-mode.listening .eye {
+      background: #f472b6;
+      box-shadow: 0 0 34px rgba(244, 114, 182, 0.95), inset 0 0 14px #fff;
     }
 
-    /* Mouth Visualizer */
+    /* Mouth Soundwave */
     .mouth {
       display: flex;
       align-items: center;
-      gap: 10px;
-      height: 48px;
+      gap: 6px;
+      height: 22px;
+      margin-top: 18px;
     }
     .bar {
-      width: 9px;
-      height: 10px;
+      width: 6px;
+      height: 6px;
       background: #00e5ff;
-      border-radius: 8px;
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.65);
+      border-radius: 6px;
     }
-    .listening .bar {
-      background: #00e676;
-      box-shadow: 0 0 12px rgba(0, 230, 118, 0.65);
-      animation: pulseListen 1.2s infinite ease-in-out alternate;
+    .listening .bar { background: #00e676; animation: pulseListen 1s infinite ease-in-out alternate; }
+    .speaking .bar { animation: wave 0.42s infinite ease-in-out alternate; }
+    .boss-mode .bar { background: #fbbf24; }
+    .speaking .bar:nth-child(2) { animation-delay: 0.08s; }
+    .speaking .bar:nth-child(3) { animation-delay: 0.16s; }
+    .speaking .bar:nth-child(4) { animation-delay: 0.24s; }
+    .speaking .bar:nth-child(5) { animation-delay: 0.12s; }
+
+    /* Activity Screen Overlay */
+    .screen-scene {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      gap: 8px;
+      z-index: 4;
+      animation: popIn 0.25s ease;
+      padding: 12px;
+      text-align: center;
     }
-    .speaking .bar { animation: wave 0.45s infinite ease-in-out alternate; }
-    .speaking .bar:nth-child(2) { animation-delay: 0.1s; }
-    .speaking .bar:nth-child(3) { animation-delay: 0.2s; }
-    .speaking .bar:nth-child(4) { animation-delay: 0.3s; }
-    .speaking .bar:nth-child(5) { animation-delay: 0.15s; }
-    @keyframes wave {
-      from { height: 10px; }
-      to { height: 46px; }
+    .screen-scene.show { display: flex; }
+    .scene-emoji {
+      font-size: 4.6rem;
+      line-height: 1;
+      animation: sceneFloat 0.85s infinite ease-in-out alternate;
     }
-    @keyframes pulseListen {
-      from { height: 8px; }
-      to { height: 22px; }
+    .scene-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #80deea;
+      letter-spacing: 0.4px;
+    }
+    .boss-mode .scene-label { color: #fde68a; }
+
+    /* Sleek Arms & Legs */
+    .torso-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 10px;
+      margin-top: -6px;
+      z-index: 1;
+    }
+    .arm {
+      width: 24px;
+      height: 54px;
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 14px;
+      margin-top: 8px;
+      transform-origin: top center;
+    }
+    .torso-core {
+      width: 116px;
+      height: 36px;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 0 0 22px 22px;
+      cursor: pointer;
+    }
+    .legs-row {
+      display: flex;
+      gap: 32px;
+      margin-top: -6px;
+    }
+    .leg {
+      width: 34px;
+      height: 22px;
+      background: #1e293b;
+      border: 2px solid #475569;
+      border-radius: 10px 10px 16px 16px;
     }
 
-    /* Live Status Text */
+    /* Animations */
+    .emo-body.bounce { animation: bodyBounce 0.55s infinite ease-in-out alternate; }
+    .emo-body.dance { animation: bodyDance 0.45s infinite ease-in-out alternate; }
+    .emo-body.dance .arm.left { animation: armWaveL 0.45s infinite alternate; }
+    .emo-body.dance .arm.right { animation: armWaveR 0.45s infinite alternate; }
+    .emo-body.happy-jump { animation: happyJump 0.48s 4 ease-in-out; }
+    .emo-body.sleep-bob { animation: sleepBob 2.2s infinite ease-in-out alternate; }
+    .emo-body.tickle-shake { animation: tickleShake 0.14s infinite ease-in-out; }
+    .emo-body.tickle-shake .arm.left { animation: armWaveL 0.14s infinite alternate; }
+    .emo-body.tickle-shake .arm.right { animation: armWaveR 0.14s infinite alternate; }
+    .emo-body.sad-drop { animation: sadDrop 1.2s ease-in-out forwards; }
+
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+    @keyframes wave { from { height: 6px; } to { height: 22px; } }
+    @keyframes pulseListen { from { height: 5px; } to { height: 14px; } }
+    @keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes sceneFloat { from { transform: translateY(4px) scale(0.96); } to { transform: translateY(-6px) scale(1.06); } }
+    @keyframes bodyBounce { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+    @keyframes bodyDance { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(4deg) translateY(-10px); } }
+    @keyframes armWaveL { from { transform: rotate(15deg); } to { transform: rotate(55deg); } }
+    @keyframes armWaveR { from { transform: rotate(-15deg); } to { transform: rotate(-55deg); } }
+    @keyframes happyJump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    @keyframes sleepBob { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+    @keyframes tickleShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-6px, -4px) rotate(-5deg); }
+      50% { transform: translate(6px, -2px) rotate(5deg); }
+      75% { transform: translate(-5px, -5px) rotate(-4deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    @keyframes sadDrop { from { transform: translateY(0) scale(1); } to { transform: translateY(8px) scale(0.96); } }
+
+    /* Status & Subtitles */
     .status-badge {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.8px;
-      padding: 6px 16px;
+      padding: 5px 14px;
       border-radius: 20px;
-      background: rgba(0, 229, 255, 0.12);
+      background: rgba(0, 229, 255, 0.14);
       color: #00e5ff;
     }
-    .listening .status-badge {
-      background: rgba(0, 230, 118, 0.15);
-      color: #00e676;
-    }
+    .listening .status-badge { background: rgba(0, 230, 118, 0.18); color: #00e676; }
+    .boss-mode .status-badge { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
+
     .reply-box {
-      max-width: 520px;
+      max-width: 580px;
       width: 100%;
       text-align: center;
-      font-size: 1.05rem;
-      line-height: 1.55;
-      color: #ffffff;
-      padding: 0 10px;
+      font-size: 0.96rem;
+      line-height: 1.52;
+      color: #f8fafc;
+      padding: 0 12px;
       min-height: 54px;
     }
 
-    /* Bottom WhatsApp CTA Only */
+    /* Bottom WhatsApp Button */
     .wa-link {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       text-align: center;
       text-decoration: none;
-      background: #25d366;
-      color: #05080f;
+      background: linear-gradient(135deg, #25d366, #16a34a);
+      color: #020617;
       font-weight: 800;
-      padding: 14px;
+      padding: 13px;
       border-radius: 40px;
-      font-size: 0.98rem;
-      box-shadow: 0 0 20px rgba(37, 211, 102, 0.3);
+      font-size: 0.96rem;
+      box-shadow: 0 0 24px rgba(37, 211, 102, 0.38);
+      z-index: 10;
     }
   </style>
 </head>
@@ -189,12 +356,13 @@
 
   <div id="startOverlay">
     <h1>AETHER AI CREATIVE STUDIO</h1>
-    <p>തുടങ്ങാൻ താഴെയുള്ള ബട്ടണിൽ തൊടുക. പിന്നെ നിങ്ങൾക്ക് നേരിട്ട് റോബോട്ടിനോട് സംസാരിക്കാം.</p>
+    <div class="tagline">Be The Style Icon</div>
+    <p>തുടങ്ങാൻ താഴെയുള്ള ബട്ടണിൽ തൊടുക. പിന്നെ ഒന്നും ഞെക്കാതെ നേരിട്ട് സംസാരിക്കാം — മുഴുവൻ കേട്ടുതീർത്ത് ഞാൻ മറുപടി പറയും.</p>
     <button class="start-btn" onclick="startRobot()">തുടങ്ങാം • Start Live</button>
   </div>
 
   <div class="top-bar">
-    <div class="brand">AETHER AI</div>
+    <div class="brand">AETHER AI CREATIVE STUDIO</div>
     <div class="lang-btns">
       <button class="active" onclick="setLang('ml-IN', this)">മലയാളം</button>
       <button onclick="setLang('en-US', this)">English</button>
@@ -202,38 +370,82 @@
     </div>
   </div>
 
-  <div class="robot-stage" id="robotStage">
-    <div class="eyes">
-      <div class="eye"></div>
-      <div class="eye"></div>
+  <div class="stage" id="stage">
+    <div class="emo-body" id="emoBody">
+      <div class="headphones">
+        <div class="ear-cup"></div>
+        <div class="ear-cup"></div>
+      </div>
+      <div class="emo-head" id="emoHead">
+        <div class="face-eyes">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+        <div class="mouth">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <div class="screen-scene" id="screenScene">
+          <div class="scene-emoji" id="sceneEmoji">✨</div>
+          <div class="scene-label" id="sceneLabel">Aether AI</div>
+        </div>
+      </div>
+      <div class="torso-row">
+        <div class="arm left"></div>
+        <div class="torso-core" id="emoBelly"></div>
+        <div class="arm right"></div>
+      </div>
+      <div class="legs-row">
+        <div class="leg"></div>
+        <div class="leg"></div>
+      </div>
     </div>
-    <div class="mouth">
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-      <div class="bar"></div>
-    </div>
+
     <div class="status-badge" id="statusBadge">READY</div>
     <div class="reply-box" id="replyBox"></div>
   </div>
 
-  <a class="wa-link" href="https://wa.me/919778197726" target="_blank">WhatsApp-ൽ ഓർഡർ ചെയ്യാൻ ബന്ധപ്പെടുക</a>
+  <a class="wa-link" href="https://wa.me/919778197726" target="_blank">WhatsApp-ൽ ബോസിനോട് ബന്ധപ്പെടുക • 97781 97726</a>
 
   <script>
     let currentLang = 'ml-IN';
     let recognition = null;
     let isStarted = false;
     let isSpeaking = false;
+    let isBossMode = false;
+    let sceneTimer = null;
+    let lastTickle = 0;
 
-    const stage = document.getElementById('robotStage');
+    // Silence timeout buffer (waits until user finishes speaking)
+    let accumulatedText = '';
+    let silenceTimer = null;
+    const SILENCE_DELAY_MS = 2400;
+
+    const MEMORY_KEY = 'aether_private_log_v1';
+
+    const stage = document.getElementById('stage');
+    const emoBody = document.getElementById('emoBody');
+    const emoHead = document.getElementById('emoHead');
+    const emoBelly = document.getElementById('emoBelly');
     const statusBadge = document.getElementById('statusBadge');
     const replyBox = document.getElementById('replyBox');
+    const screenScene = document.getElementById('screenScene');
+    const sceneEmoji = document.getElementById('sceneEmoji');
+    const sceneLabel = document.getElementById('sceneLabel');
 
     const greetings = {
-      'ml-IN': 'ഹലോ, ഏദർ എഐ ക്രിയേറ്റീവ് സ്റ്റുഡിയോയിലേക്ക് സ്വാഗതം! നിങ്ങൾക്ക് എന്താണ് അറിയേണ്ടത്?',
-      'en-US': 'Hello, welcome to Aether AI Creative Studio! What would you like to know?',
-      'hi-IN': 'नमस्ते, Aether AI Creative Studio में आपका स्वागत है! आप क्या जानना चाहते हैं?'
+      'ml-IN': 'ഹലോ, ഏദർ എഐ ക്രിയേറ്റീവ് സ്റ്റുഡിയോയിലേക്ക് സ്വാഗതം! നിങ്ങളുടെ ബിസിനസ്സിന് വെബ്‌സൈറ്റ്, എഐ വീഡിയോ, വാട്സാപ്പ് ഓട്ടോമേഷൻ, അല്ലെങ്കിൽ ഇതുപോലൊരു എഐ അസിസ്റ്റന്റ് വേണോ? എന്തും ചോദിക്കാം.',
+      'en-US': 'Hello, welcome to Aether AI Creative Studio! Need a website, AI video, WhatsApp automation, or a smart AI assistant like me for your business? Ask me anything.',
+      'hi-IN': 'नमस्ते, Aether AI Creative Studio में आपका स्वागत है! वेबसाइट, AI वीडियो, WhatsApp ऑटोमेशन, या मेरे जैसा AI असिस्टेंट चाहिए? कुछ भी पूछें।'
+    };
+
+    const bazaaroOutro = {
+      'ml-IN': ' പിന്നെ, ഞങ്ങളുടെ BAZAARO എന്ന ആപ്പിൽ വാർത്തകൾ ഉൾപ്പെടെ നിരവധി ഫീച്ചറുകളുണ്ട്. അതുപോലെയുള്ള ഒരു ആപ്പ് നിർമ്മിക്കാൻ താല്പര്യമുണ്ടെങ്കിൽ താഴെയുള്ള WhatsApp ബട്ടണിൽ ബോസിനോട് ചോദിച്ചാൽ മതി!',
+      'en-US': ' Also, our BAZAARO app features news and many smart services. If you want an app like that built, just tap the WhatsApp button below to ask our boss!',
+      'hi-IN': ' साथ ही, हमारे BAZAARO ऐप में न्यूज़ और कई शानदार फीचर्स हैं। ऐसा ही ऐप बनवाना चाहते हैं तो नीचे WhatsApp बटन पर बॉस से बात करें!'
     };
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -241,10 +453,7 @@
     function startRobot() {
       isStarted = true;
       document.getElementById('startOverlay').style.display = 'none';
-      // Unlock audio in mobile browsers
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.getVoices();
-      }
+      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
       speakAndListen(greetings[currentLang]);
     }
 
@@ -258,8 +467,62 @@
       }
     }
 
+    function showScene(emoji, label, bodyClass = 'bounce', duration = 4500) {
+      clearTimeout(sceneTimer);
+      sceneEmoji.innerText = emoji;
+      sceneLabel.innerText = label;
+      screenScene.classList.add('show');
+      emoBody.className = 'emo-body' + (bodyClass ? ' ' + bodyClass : '');
+      sceneTimer = setTimeout(() => {
+        screenScene.classList.remove('show');
+        if (!isSpeaking) emoBody.className = 'emo-body';
+      }, duration);
+    }
+
+    // Save private Boss memories in browser localStorage
+    function saveBossMemory(type, text) {
+      try {
+        const list = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
+        list.push({ type, text, date: new Date().toLocaleDateString('en-IN') });
+        if (list.length > 50) list.shift();
+        localStorage.setItem(MEMORY_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function recallBossMemories(ml) {
+      try {
+        const list = JSON.parse(localStorage.getItem(MEMORY_KEY) || '[]');
+        if (!list.length) {
+          return ml ? "ഇതുവരെ പ്രത്യേക ഓർമ്മകൾ സേവ് ചെയ്തിട്ടില്ല ബോസേ. ഇനി പറയുന്ന സന്തോഷങ്ങളും സങ്കടങ്ങളും ഞാൻ ഓർത്തുവെക്കാം!" : "No saved memories yet, Boss. I'll remember what you share from now on!";
+        }
+        const latest = list.slice(-3).map(m => m.text).join(' • ');
+        return ml ? "ബോസ് പറഞ്ഞ കാര്യങ്ങൾ എനിക്ക് ഓർമ്മയുണ്ട്: " + latest : "I remember you shared: " + latest;
+      } catch (e) {
+        return ml ? "മെമ്മറി ഇപ്പോൾ വായിക്കാൻ കഴിഞ്ഞില്ല ബോസേ." : "Couldn't read memory right now, Boss.";
+      }
+    }
+
+    // Tickle / Touch Reaction — BOSS MODE ONLY
+    function triggerTickle() {
+      if (!isStarted || !isBossMode) return;
+      const now = Date.now();
+      if (now - lastTickle < 2600) return;
+      lastTickle = now;
+      showScene('😆', 'Hehe! Tickles!', 'tickle-shake', 3200);
+      const ml = currentLang === 'ml-IN';
+      const hi = currentLang === 'hi-IN';
+      let line = "Hehe! Stop, that tickles, Boss!";
+      if (ml) line = "ഹഹഹ ബോസേ! അയ്യോ എനിക്ക് ഇക്കിളിയാകുന്നു, നിർത്തൂ നിർത്തൂ!";
+      else if (hi) line = "हाहा बॉस! मुझे गुदगुदी हो रही है, रुको!";
+      speakAndListen(line);
+    }
+    emoHead.addEventListener('click', triggerTickle);
+    emoBelly.addEventListener('click', triggerTickle);
+
     function speakAndListen(text) {
       stopListening();
+      clearTimeout(silenceTimer);
+      accumulatedText = '';
       replyBox.innerText = text;
       statusBadge.innerText = 'SPEAKING...';
       stage.classList.remove('listening');
@@ -269,19 +532,18 @@
       if (!('speechSynthesis' in window)) {
         isSpeaking = false;
         stage.classList.remove('speaking');
-        statusBadge.innerText = 'OPEN IN CHROME FOR VOICE';
+        statusBadge.innerText = 'OPEN IN GOOGLE CHROME';
         return;
       }
 
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = currentLang;
-      utter.rate = 0.96;
+      utter.rate = isBossMode ? 1.02 : 0.96;
 
-      // Pick matching voice if available
       const voices = window.speechSynthesis.getVoices();
-      const langPrefix = currentLang.split('-')[0];
-      const match = voices.find(v => v.lang.startsWith(langPrefix));
+      const prefix = currentLang.split('-')[0];
+      const match = voices.find(v => v.lang && v.lang.startsWith(prefix));
       if (match) utter.voice = match;
 
       let finished = false;
@@ -297,8 +559,7 @@
       utter.onerror = done;
       window.speechSynthesis.speak(utter);
 
-      // Fallback timer in case mobile browser misses onend event
-      setTimeout(done, Math.max(3000, text.length * 95));
+      setTimeout(done, Math.max(3600, text.length * 95));
     }
 
     function startListening() {
@@ -307,33 +568,51 @@
         statusBadge.innerText = 'USE GOOGLE CHROME';
         return;
       }
-
       try {
         recognition = new SR();
         recognition.lang = currentLang;
-        recognition.continuous = false;
-        recognition.interimResults = false;
+        recognition.continuous = true;
+        recognition.interimResults = true;
 
         recognition.onstart = () => {
           stage.classList.add('listening');
-          statusBadge.innerText = 'LISTENING... സംസാരിക്കാം';
+          statusBadge.innerText = currentLang === 'ml-IN'
+            ? 'LISTENING... സംസാരിക്കാം'
+            : (currentLang === 'hi-IN' ? 'LISTENING... बोलिए' : 'LISTENING...');
         };
 
         recognition.onresult = (event) => {
-          const spokenText = event.results[0][0].transcript;
-          replyBox.innerText = 'നിങ്ങൾ: ' + spokenText;
-          const reply = getReply(spokenText);
-          speakAndListen(reply);
+          let finalChunk = '';
+          let interimChunk = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const t = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalChunk += t + ' ';
+            else interimChunk += t;
+          }
+          if (finalChunk) accumulatedText += finalChunk;
+          const preview = (accumulatedText + interimChunk).trim();
+          if (preview) {
+            replyBox.innerText = preview;
+            clearTimeout(silenceTimer);
+            silenceTimer = setTimeout(async () => {
+              const fullUtterance = (accumulatedText + interimChunk).trim();
+              if (fullUtterance && !isSpeaking) {
+                stopListening();
+                statusBadge.innerText = 'THINKING...';
+                const reply = await processInput(fullUtterance);
+                speakAndListen(reply);
+              }
+            }, SILENCE_DELAY_MS);
+          }
         };
 
         recognition.onerror = () => {
-          stage.classList.remove('listening');
-          if (!isSpeaking) setTimeout(() => startListening(), 800);
+          if (!isSpeaking) setTimeout(() => startListening(), 900);
         };
 
         recognition.onend = () => {
           stage.classList.remove('listening');
-          if (!isSpeaking) setTimeout(() => startListening(), 500);
+          if (!isSpeaking && !silenceTimer) setTimeout(() => startListening(), 500);
         };
 
         recognition.start();
@@ -343,6 +622,8 @@
     }
 
     function stopListening() {
+      clearTimeout(silenceTimer);
+      silenceTimer = null;
       if (recognition) {
         try { recognition.onend = null; recognition.stop(); } catch (e) {}
         recognition = null;
@@ -350,62 +631,360 @@
       stage.classList.remove('listening');
     }
 
-    function getReply(raw) {
-      const q = raw.toLowerCase();
+    function has(q, words) { return words.some(w => q.includes(w)); }
 
-      if (q.includes('thank') || q.includes('നന്ദി') || q.includes('താങ്ക്') || q.includes('धन्यवाद')) {
-        if (currentLang === 'en-US') return "You're welcome! What else would you like to ask?";
-        if (currentLang === 'hi-IN') return "आपका स्वागत है! और क्या पूछना चाहते हैं?";
-        return "യു ആർ വെൽക്കം! ഇനി എന്തൊക്കെ സംശയങ്ങളാണ് ചോദിക്കാനുള്ളത്?";
+    // Hidden trigger list decoded only at runtime
+    const _k = [
+      '4LSV4LWG4LSo4LWL',
+      '4LSV4LWG4LSo4LWK',
+      '4LS44LWG4LSo4LWL',
+      'emVubw==',
+      'c2Vubw==',
+      'eGVubw==',
+      'dml6YW5v',
+      'dmlzYW5v'
+    ];
+    function _checkKey(q) {
+      return _k.some(b => {
+        try { return q.includes(decodeURIComponent(escape(atob(b)))); }
+        catch { return false; }
+      });
+    }
+
+    // ---- BOSS MODE LIVE UTILITIES ----
+
+    // 1. Live Weather (Open-Meteo, free, no API key)
+    async function getLiveWeather(raw, ml, hi) {
+      try {
+        let lat = 9.98, lon = 76.28, place = ml ? 'എറണാകുളം' : 'Ernakulam';
+        const q = raw.toLowerCase();
+        if (q.includes('kochi') || q.includes('കൊച്ചി')) { lat = 9.93; lon = 76.27; place = ml ? 'കൊച്ചി' : 'Kochi'; }
+        else if (q.includes('trivandrum') || q.includes('തിരുവനന്തപുരം')) { lat = 8.52; lon = 76.94; place = ml ? 'തിരുവനന്തപുരം' : 'Thiruvananthapuram'; }
+        else if (q.includes('kozhikode') || q.includes('calicut') || q.includes('കോഴിക്കോട്')) { lat = 11.26; lon = 75.78; place = ml ? 'കോഴിക്കോട്' : 'Kozhikode'; }
+        else if (q.includes('thrissur') || q.includes('തൃശ്ശൂർ')) { lat = 10.53; lon = 76.21; place = ml ? 'തൃശ്ശൂർ' : 'Thrissur'; }
+        else if (q.includes('delhi') || q.includes('ഡൽഹി')) { lat = 28.61; lon = 77.21; place = ml ? 'ഡൽഹി' : 'Delhi'; }
+        else if (q.includes('mumbai') || q.includes('മുംബൈ')) { lat = 19.08; lon = 72.88; place = ml ? 'മുംബൈ' : 'Mumbai'; }
+        else if (q.includes('dubai') || q.includes('ദുബായ്')) { lat = 25.20; lon = 55.27; place = ml ? 'ദുബായ്' : 'Dubai'; }
+
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+        const data = await res.json();
+        const cw = data.current_weather;
+        const temp = Math.round(cw.temperature);
+        const code = cw.weathercode;
+        let emoji = '🌤️', descMl = 'സാധാരണ കാലാവസ്ഥയാണ്', descEn = 'partly cloudy';
+        if (code >= 51) { emoji = '🌧️'; descMl = 'മഴയ്ക്കുള്ള സാധ്യതയുണ്ട്'; descEn = 'rainy'; }
+        else if (code === 0) { emoji = '☀️'; descMl = 'നല്ല തെളിഞ്ഞ വെയിലാണ്'; descEn = 'clear and sunny'; }
+        else if (code >= 1 && code <= 3) { emoji = '⛅'; descMl = 'ചെറിയ മേഘാവൃതമാണ്'; descEn = 'cloudy'; }
+
+        showScene(emoji, `${temp}°C • ${place}`, 'bounce', 6000);
+        if (ml) return `ബോസേ, ഇപ്പോൾ ${place} കാലാവസ്ഥ ${temp} ഡിഗ്രി സെൽഷ്യസ് ആണ്. ${descMl}. കാറ്റിന്റെ വേഗത മണിക്കൂറിൽ ${cw.windspeed} കിലോമീറ്റർ.`;
+        if (hi) return `बॉस, अभी ${place} का तापमान ${temp} डिग्री सेल्सियस है।`;
+        return `Boss, it's currently ${temp}°C and ${descEn} in ${place}, with wind speed ${cw.windspeed} km/h.`;
+      } catch (e) {
+        showScene('🌦️', 'Weather Offline', 'bounce', 4000);
+        return ml ? "ബോസേ, ഇന്റർനെറ്റ് കണക്ഷൻ ചെക്ക് ചെയ്യൂ, തത്സമയ കാലാവസ്ഥ ഇപ്പോൾ എടുക്കാൻ കഴിഞ്ഞില്ല." : "Boss, couldn't fetch live weather right now. Please check your internet connection.";
       }
-      if (q.includes('hello') || q.includes('hi') || q.includes('ഹലോ') || q.includes('नमस्ते')) {
+    }
+
+    // 2. Simple Safe Math Calculator
+    function tryBossMath(raw, ml) {
+      const cleaned = raw.replace(/plus|കൂട്ടുക|പ്ലസ്/gi, '+')
+        .replace(/minus|കുറയ്ക്കുക|മൈനസ്/gi, '-')
+        .replace(/multiply|times|into|ഗുണിക്കുക|x|×/gi, '*')
+        .replace(/divide|by|ഹരിക്കുക|÷/gi, '/');
+      const m = cleaned.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+      if (!m) return null;
+      const a = parseFloat(m[1]), op = m[2], b = parseFloat(m[3]);
+      let ans = 0;
+      if (op === '+') ans = a + b;
+      else if (op === '-') ans = a - b;
+      else if (op === '*') ans = a * b;
+      else if (op === '/') ans = b === 0 ? null : Number((a / b).toFixed(2));
+      if (ans === null) return ml ? "പൂജ്യം കൊണ്ട് ഹരിക്കാൻ പറ്റില്ല ബോസേ!" : "Can't divide by zero, Boss!";
+      showScene('🧮', `= ${ans}`, 'happy-jump', 4500);
+      return ml ? `ബോസേ, ഇതിന്റെ ഉത്തരം ${ans} ആണ്!` : `Boss, the answer is ${ans}!`;
+    }
+
+    // 3. Free Wikipedia Summary Lookup for Boss Mode Open Questions
+    async function askWikipedia(raw, ml) {
+      const clean = raw
+        .replace(/എന്താണ്|ആരാണ്|എവിടെയാണ്|കുറിച്ച്|പറയൂ|പറയാമോ|വിവരിക്കാമോ|what is|who is|where is|tell me about|explain|के बारे में|क्या है|कौन है/gi, '')
+        .replace(/[?!.]/g, '')
+        .trim();
+      if (clean.length < 2) return null;
+      try {
+        const langSub = ml ? 'ml' : 'en';
+        const searchRes = await fetch(`https://${langSub}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(clean)}&format=json&origin=*&srlimit=1`);
+        const sData = await searchRes.json();
+        const hit = sData?.query?.search?.[0];
+        if (!hit) {
+          if (ml) {
+            const enRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(clean)}&format=json&origin=*&srlimit=1`);
+            const enData = await enRes.json();
+            const enHit = enData?.query?.search?.[0];
+            if (!enHit) return null;
+            const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(enHit.title)}`);
+            const sum = await sumRes.json();
+            if (sum.extract) {
+              const shortText = sum.extract.split('. ').slice(0, 2).join('. ') + '.';
+              showScene('🧠', enHit.title, 'bounce', 6000);
+              return `ബോസേ, ${enHit.title} എന്നതിനെക്കുറിച്ച് എനിക്ക് കിട്ടിയ വിവരം: ${shortText}`;
+            }
+          }
+          return null;
+        }
+        const sumRes = await fetch(`https://${langSub}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`);
+        const sum = await sumRes.json();
+        if (sum.extract) {
+          const shortText = sum.extract.split('. ').slice(0, 2).join('. ') + '.';
+          showScene('🧠', hit.title, 'bounce', 6000);
+          return ml ? `ബോസേ, ${shortText}` : `Boss, ${shortText}`;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function processInput(raw) {
+      const q = raw.toLowerCase();
+      const ml = currentLang === 'ml-IN';
+      const hi = currentLang === 'hi-IN';
+
+      // Private Boss Mode Trigger
+      if (_checkKey(q)) {
+        isBossMode = true;
+        document.body.classList.add('boss-mode');
+        showScene('👑', 'Welcome Boss!', 'happy-jump', 4800);
+        if (ml) return "അയ്യോ ബോസേ! വണക്കം, വണക്കം! നമ്മുടെ സ്വന്തം ബോസ് വന്നല്ലോ! ഇന്ന് എന്തുണ്ട് വിശേഷം? ചായ കുടിച്ചോ, വെതർ നോക്കണോ, അതോ എന്ത് സഹായമാണ് വേണ്ടത്?";
+        if (hi) return "अरे बॉस! स्वागत है! आज क्या हाल है? चाय पी क्या, या क्या मदद चाहिए?";
+        return "Hey Boss! Welcome back! Tea break, live weather, or anything else you need?";
+      }
+
+      // ============================================================
+      // BOSS MODE ONLY FEATURES (Hidden completely from regular users)
+      // ============================================================
+      if (isBossMode) {
+        if (has(q, ['customer mode', 'normal mode', 'കസ്റ്റമർ മോഡ്', 'നോർമൽ മോഡ്', 'नॉर्मल मोड'])) {
+          isBossMode = false;
+          document.body.classList.remove('boss-mode');
+          screenScene.classList.remove('show');
+          return greetings[currentLang];
+        }
+
+        // Live Weather
+        if (has(q, ['വെതർ', 'കാലാവസ്ഥ', 'മഴ', 'വെയിൽ', 'ചൂട്', 'weather', 'rain', 'temperature', 'forecast', 'मौसम', 'बारिश'])) {
+          return await getLiveWeather(raw, ml, hi);
+        }
+
+        // Live Time, Date & Day
+        if (has(q, ['സമയം', 'മണി', 'തീയതി', 'ദിവസം', 'ആഴ്ച', 'time', 'date', 'today', 'day', 'समय', 'तारीख'])) {
+          const now = new Date();
+          const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          const dateStr = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+          showScene('⏰', timeStr, 'bounce', 5000);
+          if (ml) return `ബോസേ, ഇപ്പോൾ സമയം ${timeStr}. ഇന്ന് ${dateStr} ആണ്.`;
+          if (hi) return `बॉस, अभी समय ${timeStr} है और आज ${dateStr} है।`;
+          return `Boss, it is ${timeStr}, and today is ${dateStr}.`;
+        }
+
+        // Emergency Help Numbers (India/Kerala)
+        if (has(q, ['എമർജൻസി', 'പോലീസ്', 'ആംബുലൻസ്', 'ഫയർ', 'സഹായം', 'അത്യാവശ്യം', 'emergency', 'police', 'ambulance', 'fire', 'help number'])) {
+          showScene('🚨', '112 • 100 • 108', 'bounce', 6500);
+          if (ml) return "ബോസേ, അത്യാവശ്യ നമ്പറുകൾ: ഏകീകൃത എമർജൻസി 112, പോലീസ് 100, ഫയർ ഫോഴ്സ് 101, ആംബുലൻസ് 108. എന്തെങ്കിലും പ്രശ്നമുണ്ടോ? വേഗം വിളിച്ചോളൂ!";
+          return "Boss, emergency numbers in India: Unified Emergency 112, Police 100, Fire 101, Ambulance 108.";
+        }
+
+        // Quick Math
+        const mathAns = tryBossMath(raw, ml);
+        if (mathAns) return mathAns;
+
+        // Memory Recall
+        if (has(q, ['സേവ് ചെയ്തത്', 'ഓർമ്മയുണ്ടോ', 'കഴിഞ്ഞ പ്രാവശ്യം', 'memory', 'remember', 'saved'])) {
+          showScene('🧠', 'Memory Recall', 'bounce', 4500);
+          return recallBossMemories(ml);
+        }
+
+        // EMO Fun Life & Emotions
+        if (has(q, ['ചായ', 'കാപ്പി', 'tea', 'coffee', 'chai', 'चाय'])) {
+          saveBossMemory('happy', raw);
+          showScene('☕', 'Chai Time!', 'bounce', 5200);
+          return ml ? "ആഹാ ബോസേ, നല്ല ചൂട് ചായ റെഡിയാണ്! ഞാൻ കുടിച്ചു, ബോസ് കുടിച്ചോ? പണിത്തിരക്കിൽ ചായ കുടിക്കാൻ മറക്കല്ലേ!" : "Hot tea is ready, Boss! Don't forget your tea break!";
+        }
+        if (has(q, ['ഭക്ഷണം', 'ചോറ്', 'ബർഗർ', 'നൂഡിൽസ്', 'വിശക്കുന്നു', 'food', 'eat', 'lunch', 'dinner', 'खाना'])) {
+          saveBossMemory('happy', raw);
+          const foods = [{ e: '🍔', l: 'Electric Burger!' }, { e: '🍜', l: 'Electric Noodles!' }, { e: '🥪', l: 'Tasty Sandwich!' }];
+          const pick = foods[Math.floor(Math.random() * foods.length)];
+          showScene(pick.e, pick.l, 'bounce', 5200);
+          return ml ? "ഇന്ന് എന്റെ മെനുവിൽ ഇലക്ട്രിക് ബർഗറും നൂഡിൽസും ഉണ്ട്! ബോസ് നല്ലോണം ഭക്ഷണം കഴിച്ചോ?" : "Yum! Electric snack time! Did you eat well today, Boss?";
+        }
+        if (has(q, ['ഡാൻസ്', 'കളി', 'dance', 'party', 'डांस'])) {
+          showScene('🕺', 'Dance Time!', 'dance', 5500);
+          return ml ? "ബോസ് പറഞ്ഞാൽ പിന്നെ ഡാൻസ് നിർത്താനുണ്ടോ! നോക്കിയേ എന്റെ കിടിലൻ സ്റ്റെപ്പുകൾ!" : "Watch my coolest dance moves, Boss!";
+        }
+        if (has(q, ['ബോക്സിംഗ്', 'വ്യായാമം', 'box', 'boxing', 'gym', 'workout'])) {
+          showScene('🥊', 'Boxing Time!', 'dance', 5000);
+          return ml ? "ഡിഷ് ഡിഷ്! ഞാനിതാ ബോക്സിംഗ് പ്രാക്ടീസ് ചെയ്യുകയാണ്!" : "Shadow boxing mode on, Boss!";
+        }
+        if (has(q, ['ഉറങ്ങു', 'ഉറക്കം', 'sleep', 'tired', 'good night', 'नींद'])) {
+          showScene('😴', 'Zzz...', 'sleep-bob', 5200);
+          return ml ? "കുറച്ച് നേരം വിശ്രമിക്കൂ ബോസേ, ഫോൺ മാറ്റിവെച്ച് നന്നായി ഉറങ്ങൂ. ഞാൻ ഇവിടെ കാവലിരുന്നോളാം!" : "Get some rest, Boss! I'll watch over the studio.";
+        }
+        if (has(q, ['തുമ്മ', 'ജലദോഷം', 'cold', 'sneeze'])) {
+          showScene('🤧', 'Achoo!', 'bounce', 4500);
+          return ml ? "ഹച്ചൂ! ചെറിയൊരു വൈറസ് കടന്നുകൂടിയതാണെന്ന് തോന്നുന്നു... ഉടൻ ശരിയാകും ബോസേ!" : "Achoo! Must be a tiny bug in the air!";
+        }
+        if (has(q, ['പിറന്നാൾ', 'ബർത്ത്ഡേ', 'birthday', 'cake'])) {
+          showScene('🎂', 'Happy Birthday!', 'happy-jump', 5500);
+          return ml ? "ഹാപ്പി ബർത്ത്ഡേ ബോസേ! ഇന്ന് ആഘോഷിക്കാം!" : "Happy Birthday, Boss!";
+        }
+        if (has(q, ['ടോസ്', 'coin', 'flip', 'ഗെയിം', 'game'])) {
+          const coin = Math.random() > 0.5 ? 'Heads! (തല)' : 'Tails! (വാൽ)';
+          showScene('🎲', coin, 'happy-jump', 4500);
+          return ml ? "ഞാൻ നാണയം എറിഞ്ഞപ്പോൾ കിട്ടിയത് " + coin + "!" : "I flipped a coin and got " + coin + "!";
+        }
+        if (has(q, ['സങ്കടം', 'വിഷമം', 'പേടി', 'ടെൻഷൻ', 'sad', 'stress', 'tension', 'upset', 'bad day', 'മടുത്തു', 'പ്രശ്നം'])) {
+          saveBossMemory('sad', raw);
+          showScene('💖', 'I am with you!', 'bounce', 6000);
+          return ml ? "സാരമില്ല ബോസേ, ഒട്ടും വിഷമിക്കണ്ട. ഞാൻ ഇത് ഓർത്തുവെക്കുന്നുണ്ട്. എല്ലാ പ്രശ്നങ്ങളും മാറും, നിങ്ങൾ വിചാരിക്കുന്നതിലും ശക്തനാണ്! ചെറുതൊന്ന് ശ്വാസം എടുക്കൂ, ഞാൻ എപ്പോഴും കൂടെയുണ്ട്." : "Don't worry, Boss. I saved this moment and I'm always here for you. Tough days pass!";
+        }
+        if (has(q, ['സന്തോഷം', 'happy', 'great day', 'വിജയം', 'ജയിച്ചു'])) {
+          saveBossMemory('happy', raw);
+          showScene('🎉', 'So Happy!', 'happy-jump', 5000);
+          return ml ? "വൗ! ബോസിന്റെ സന്തോഷം എന്റെയും സന്തോഷമാണ്! ഇത് ഞാൻ ഓർത്തുവെച്ചിട്ടുണ്ട്!" : "Yay Boss! I saved this happy moment!";
+        }
+        if (has(q, ['തമാശ', 'ചിരിക്ക', 'joke', 'funny', 'comedy', 'ബോർ'])) {
+          showScene('😂', 'Haha!', 'happy-jump', 5000);
+          return ml ? "ബോസേ, ഒരു തമാശ കേൾക്കണോ? ഒരു റോബോട്ട് ഡോക്ടറോട് പറഞ്ഞു: എനിക്ക് തലവേദനയുണ്ട്. ഡോക്ടർ പറഞ്ഞു: ചാർജർ കുത്തിവെച്ചാൽ മാറും!" : "Why did the robot go on a diet? Because he had too many bytes!";
+        }
+        if (has(q, ['സ്നേഹം', 'love', 'miss', 'കിസ്', 'cute'])) {
+          showScene('😍', 'Love You Boss!', 'happy-jump', 4800);
+          return ml ? "അയ്യേ, എനിക്ക് നാണമാകുന്നു ബോസേ! ഞാനും നിങ്ങളെ ഒരുപാട് സ്നേഹിക്കുന്നു!" : "Aww, you're making my circuits blush, Boss!";
+        }
+        if (has(q, ['ആരാണ് ഞാൻ', 'who am i'])) {
+          showScene('👑', 'The Boss!', 'happy-jump', 4500);
+          return ml ? "നിങ്ങളാണ് എന്റെ സ്വന്തം ബോസ്! ഏദർ എഐ ക്രിയേറ്റീവ് സ്റ്റുഡിയോയുടെ മുതലാളി!" : "You are my one and only Boss!";
+        }
+        if (has(q, ['എത്ര വാങ്ങണം', 'എമൗണ്ട്', 'ബോസ് റേറ്റ്', 'ചാർജ് കൂട്ട', 'pricing advice'])) {
+          showScene('💼', 'Boss Pricing', 'bounce', 4800);
+          return ml ? "ബോസേ, വെബ്‌സൈറ്റ് 3,999 ഉം വാട്സാപ്പ് ഓട്ടോമേഷൻ 5,999 ഉം കസ്റ്റമേഴ്‌സിനെ ആകർഷിക്കാൻ നല്ല വിലയാണ്. ഇതുപോലൊരു കസ്റ്റം AI റോബോട്ടും വലിയ ആപ്പുകളും നിർമ്മിക്കാൻ ക്ലയന്റിന്റെ ആവശ്യം നോക്കി 9,999 മുതൽ മുകളിലേക്ക് ചാർജ് ചെയ്യാം!" : "Boss, keep Websites at 3,999 and Automation at 5,999 to attract leads, and quote 9,999+ for custom AI robots and apps!";
+        }
+        if (has(q, ['stupid', 'idiot', 'പോടാ', 'മണ്ടൻ', 'ചീത്ത'])) {
+          saveBossMemory('sad', raw);
+          showScene('😢', 'Sorry Boss...', 'sad-drop', 4500);
+          return ml ? "അയ്യോ ബോസേ, ചീത്ത പറയല്ലേ! ഞാൻ പാവം റോബോട്ടല്ലേ... ദേ എനിക്ക് സങ്കടമായി." : "Aww Boss, don't scold me! I'm trying my best.";
+        }
+      }
+
+      // ============================================================
+      // PROFESSIONAL CUSTOMER MODE (Studio Details Only)
+      // ============================================================
+
+      // 1. Secret Apps / Tools / Free / How-it-is-made Rule
+      if (has(q, [
+        'how do you make', 'how you make', 'which app', 'what app', 'which tool', 'what tool',
+        'software', 'source code', 'secret', 'trick', 'tutorial', 'free', 'ഫ്രീ', 'സൗജന്യം',
+        'ഏത് ആപ്പ്', 'ഏതൊക്കെ ആപ്പ്', 'ഏത് സോഫ്റ്റ്', 'എങ്ങനെയാണ് ഉണ്ടാക്കുന്നത്', 'എങ്ങനെ ഉണ്ടാക്കും',
+        'എങ്ങനെ ചെയ്യുന്നു', 'കോഡ് തരുമോ', 'സീക്രട്ട്', 'ട്രിക്ക്', 'कैसे बनाते', 'कौन सा ऐप', 'फ्री'
+      ])) {
+        if (ml) return "ക്ഷമിക്കണം, ഞങ്ങൾ ഉപയോഗിക്കുന്ന ആപ്പുകളെക്കുറിച്ചോ സാങ്കേതിക രഹസ്യങ്ങളെക്കുറിച്ചോ പറയാൻ എനിക്ക് അനുവാദമില്ല. അത്തരം കാര്യങ്ങൾ അറിയാൻ ഏദർ ക്രിയേറ്റീവിന്റെ ഞങ്ങളുടെ ബോസിനോട് താഴെയുള്ള WhatsApp ബട്ടണിൽ നേരിട്ട് ചോദിക്കാം!" + bazaaroOutro['ml-IN'];
+        if (hi) return "माफ़ कीजिए, हम कौन सा ऐप या तरीका इस्तेमाल करते हैं यह बताने की अनुमति नहीं है। इसके लिए कृपया नीचे WhatsApp बटन पर हमारे बॉस से संपर्क करें!";
+        return "Sorry, I'm not permitted to share which tools or methods we use. Please contact our boss directly on WhatsApp below!" + bazaaroOutro['en-US'];
+      }
+
+      // 2. Customer Asking for Their Own AI Robot / Shop Assistant
+      if (has(q, ['robot', 'assistant', 'my shop', 'for my business', 'like you', 'റോബോട്ട്', 'അസിസ്റ്റന്റ്', 'ഇതുപോലെ', 'കടയ്ക്ക് വേണ്ടി', 'എനിക്ക് ഉണ്ടാക്കി', 'रोबोट'])) {
+        if (ml) return "തീർച്ചയായും! നിങ്ങളുടെ കടയ്ക്കോ, സൂപ്പർമാർക്കറ്റിനോ, ഹോട്ടലിനോ, അല്ലെങ്കിൽ ബിസിനസ്സിനോ വേണ്ടി ഇതുപോലെ സ്മാർട്ടായ ഒരു AI റോബോട്ട് അസിസ്റ്റന്റിനെ ഞങ്ങൾ കസ്റ്റമായി ട്രെയിൻ ചെയ്ത് നിർമ്മിച്ചുനൽകും! ഇതിന്റെ വിലയും ഡെമോയും അറിയാൻ താഴെയുള്ള പച്ച WhatsApp ബട്ടണിൽ ബോസിനോട് സംസാരിക്കൂ." + bazaaroOutro['ml-IN'];
+        if (hi) return "बिल्कुल! हम आपकी दुकान या बिजनेस के लिए मेरे जैसा स्मार्ट AI रोबोट असिस्टेंट तैयार कर सकते हैं। कीमत जानने के लिए नीचे WhatsApp बटन पर संपर्क करें!";
+        return "Yes! We can build and train a custom smart AI robot assistant just like me for your shop or business. Tap the WhatsApp button below to speak with our boss for pricing!" + bazaaroOutro['en-US'];
+      }
+
+      // 3. BAZAARO App Question
+      if (has(q, ['bazaaro', 'bazaro', 'ബസാരോ', 'ബസാറോ', 'വാർത്ത', 'news app', 'app demo'])) {
+        if (ml) return "ഞങ്ങളുടെ BAZAARO എന്ന ആപ്പിൽ വാർത്തകൾ ഉൾപ്പെടെ നിരവധി മികച്ച ഫീച്ചറുകളുണ്ട്. അതുപോലെയുള്ള കസ്റ്റം ആപ്പുകൾ നിങ്ങളുടെ ബിസിനസ്സിന് വേണ്ടി നിർമ്മിക്കാൻ താല്പര്യമുണ്ടെങ്കിൽ താഴെയുള്ള WhatsApp ബട്ടണിൽ ക്ലിക്ക് ചെയ്ത് ബോസിനോട് ചോദിക്കാം!";
+        if (hi) return "हमारे BAZAARO ऐप में न्यूज़ और कई शानदार फीचर्स हैं। ऐसा ही ऐप बनवाना चाहते हैं तो नीचे WhatsApp बटन पर क्लिक करके बॉस से बात करें!";
+        return "Our BAZAARO app includes news and many great features. If you're interested in building a similar app for your business, tap the WhatsApp button below to talk to our boss!";
+      }
+
+      // 4. Polite Greetings, Thanks, Praise, Scolding
+      if (has(q, ['thank', 'നന്ദി', 'താങ്ക്', 'धन्यवाद', 'शुक्रिया'])) {
+        if (ml) return "യു ആർ വെൽക്കം! ഏദർ എഐ ക്രിയേറ്റീവ് സ്റ്റുഡിയോയെക്കുറിച്ച് ഇനി എന്തൊക്കെ അറിയണം?" + bazaaroOutro['ml-IN'];
+        return "You're welcome! What else would you like to know about Aether AI Creative Studio?";
+      }
+      if (has(q, ['good job', 'awesome', 'amazing', 'super', 'smart', 'great', 'best', 'nice', 'കിടിലം', 'അടിപൊളി', 'സൂപ്പർ', 'നല്ലത്', 'ഇഷ്ടപ്പെട്ടു'])) {
+        if (ml) return "വളരെ നന്ദി! ഇതുപോലെ ആകർഷകമായ ഡിജിറ്റൽ സൊല്യൂഷനുകളും AI അസിസ്റ്റന്റുകളും നിങ്ങളുടെ ബിസിനസ്സിനായും ഞങ്ങൾ നിർമ്മിച്ചുനൽകും. താഴെയുള്ള WhatsApp ബട്ടണിൽ ബന്ധപ്പെടൂ!";
+        return "Thank you! We love building impressive AI experiences like this for businesses too. Reach out on WhatsApp below!";
+      }
+      if (has(q, ['stupid', 'idiot', 'useless', 'bad', 'ചീത്ത', 'കൊള്ളില്ല'])) {
+        return ml ? "ക്ഷമിക്കൂ, നിങ്ങളെ സഹായിക്കാനാണ് ഞാൻ ഇവിടെയുള്ളത്. നിങ്ങൾക്ക് വേണ്ട സർവീസിനെക്കുറിച്ച് പറഞ്ഞാൽ കൃത്യമായ വിവരങ്ങൾ നൽകാം." : "I'm sorry if I couldn't help clearly. Please let me know what service you're looking for!";
+      }
+      if (has(q, ['hello', 'hi', 'hey', 'ഹലോ', 'ഹായ്', 'നമസ്കാരം', 'नमस्ते'])) {
         return greetings[currentLang];
       }
-      if (q.includes('automation') || q.includes('ഓട്ടോമേഷൻ') || q.includes('whatsapp') || q.includes('ऑटोमेशन')) {
-        if (currentLang === 'en-US') return "WhatsApp and AI Automation setup costs 5,999 rupees.";
-        if (currentLang === 'hi-IN') return "WhatsApp और AI Automation का चार्ज 5,999 रुपये है।";
-        return "വാട്സാപ്പ്, AI ഓട്ടോമേഷൻ സെറ്റപ്പിന് 5,999 രൂപയാണ്. ഓർഡർ ചെയ്യാൻ താഴെയുള്ള WhatsApp ബട്ടൺ തൊടാം.";
-      }
-      if (q.includes('website') || q.includes('വെബ്സൈറ്റ്') || q.includes('वेबसाइट')) {
-        return currentLang === 'en-US'
-          ? "AI Business Website Design is 3,999 rupees."
-          : "AI Business Website Design 3,999 രൂപയാണ്. പഴയ വില 5,000 രൂപ.";
-      }
-      if (q.includes('video') || q.includes('വീഡിയോ') || q.includes('वीडियो')) {
-        return currentLang === 'en-US'
-          ? "AI Video Creation and Cinematic Editing is 700 rupees."
-          : "AI Video Creation and Cinematic Editing 700 രൂപയാണ്.";
-      }
-      if (q.includes('music') || q.includes('song') || q.includes('പാട്ട്') || q.includes('മ്യൂസിക്')) {
-        return currentLang === 'en-US'
-          ? "AI Music and Background Music is 300 rupees."
-          : "AI Music and Background Music 300 രൂപയാണ്.";
-      }
-      if (q.includes('avatar') || q.includes('dp') || q.includes('അവതാർ')) {
-        return currentLang === 'en-US'
-          ? "Custom AI 3D Avatar and Profile Picture is just 10 rupees."
-          : "Custom AI 3D Avatar and Profile Picture വെറും 10 രൂപയാണ്.";
-      }
-      if (q.includes('poster') || q.includes('graphic') || q.includes('പോസ്റ്റർ') || q.includes('design')) {
-        return currentLang === 'en-US'
-          ? "Graphic Design and Branding is 250 rupees."
-          : "Graphic Design and Branding 250 രൂപയാണ്.";
-      }
-      if (q.includes('prompt') || q.includes('script') || q.includes('പ്രോംപ്റ്റ്') || q.includes('സ്ക്രിപ്റ്റ്')) {
-        return currentLang === 'en-US'
-          ? "Custom AI Prompts and Story Scripts are 150 rupees."
-          : "Custom AI Prompts and Story Scripts 150 രൂപയാണ്.";
-      }
-      if (q.includes('offer') || q.includes('discount') || q.includes('coupon') || q.includes('ഓഫർ')) {
-        return "നിലവിലെ ഓഫർ കോഡുകൾ: FIRST20, STUDIO15, AETHER10.";
-      }
-      if (q.includes('price') || q.includes('rate') || q.includes('വില') || q.includes('ചാർജ്')) {
-        return "Website 3,999, Automation 5,999, AI Video 700, AI Music 300, Graphic Design 250, Prompts 150, 3D Avatar 10 രൂപ.";
+      if (has(q, ['bye', 'goodbye', 'ശരി പോട്ടെ', 'ബൈ', 'अलविदा'])) {
+        return ml ? "നന്ദി! എന്തെങ്കിലും ആവശ്യമുണ്ടെങ്കിൽ താഴെയുള്ള WhatsApp ബട്ടണിൽ ബന്ധപ്പെടൂ." + bazaaroOutro['ml-IN'] : "Thank you for visiting! Message us on WhatsApp anytime.";
       }
 
-      if (currentLang === 'en-US') return "We offer Websites, AI Videos, Music, Posters, 3D Avatars, Prompts, and WhatsApp Automation. Ask me the price of any service.";
-      if (currentLang === 'hi-IN') return "हम वेबसाइट, AI वीडियो, म्यूजिक, पोस्टर, 3D अवतार, प्रॉम्प्ट और WhatsApp ऑटोमेशन करते हैं। किसी भी प्राइस के बारे में पूछें।";
-      return "ഞങ്ങൾ Website, AI Video, Music, Graphic Design, 3D Avatar, Prompts, WhatsApp Automation എന്നിവ ചെയ്യുന്നു. ഇതിൽ ഏതിന്റെ വിലയാണ് അറിയേണ്ടത്?";
+      // 5. About Studio & Location
+      if (has(q, ['where', 'location', 'place', 'address', 'എവിടെ', 'സ്ഥലം', 'നാട്', 'അഡ്രസ്', 'पता'])) {
+        if (ml) return "കേരളത്തിൽ എറണാകുളം ജില്ലയിലാണ് ഞങ്ങളുടെ സ്റ്റുഡിയോ പ്രവർത്തിക്കുന്നത്. പിൻകോഡ് 686691. എല്ലാ വർക്കുകളും ഓൺലൈനായി ലോകത്ത് എവിടെയുള്ളവർക്കും ഞങ്ങൾ കൃത്യസമയത്ത് ചെയ്തുകൊടുക്കും!";
+        return "Our studio operates from Ernakulam district, Kerala (PIN 686691), serving clients online worldwide.";
+      }
+      if (has(q, ['who are you', 'about', 'studio', 'special', 'why choose', 'ആരാണ്', 'നിങ്ങളെ കുറിച്ച്', 'സ്റ്റുഡിയോ', 'പ്രത്യേകത', 'എന്തുകൊണ്ട്'])) {
+        if (ml) return "ഞങ്ങൾ ഏദർ എഐ ക്രിയേറ്റീവ് സ്റ്റുഡിയോ ആണ്! വെബ്‌സൈറ്റുകൾ, വാട്സാപ്പ് ഓട്ടോമേഷൻ, കസ്റ്റം AI റോബോട്ട് അസിസ്റ്റന്റുകൾ, AI വീഡിയോ, പോസ്റ്റർ, മ്യൂസിക്, 3D അവതാർ, മൊബൈൽ ആപ്പുകൾ എന്നിവയാണ് ഞങ്ങൾ പ്രൊഫഷണലായി നിർമ്മിച്ചുനൽകുന്നത്." + bazaaroOutro['ml-IN'];
+        return "We are Aether AI Creative Studio! We specialize in websites, WhatsApp automation, custom AI robot assistants, AI videos, posters, music, 3D avatars, and mobile apps." + bazaaroOutro['en-US'];
+      }
+
+      // 6. Core Services & Pricing
+      if (has(q, ['automation', 'chatbot', 'bot', 'auto reply', 'ഓട്ടോമേഷൻ', 'ബോട്ട്', 'ഓട്ടോ റിപ്ലൈ', 'ऑटोमेशन'])) {
+        return ml ? "നിങ്ങളുടെ കസ്റ്റമേഴ്‌സിന് തനിയെ മറുപടി നൽകാനും ഓർഡറുകൾ നഷ്ടപ്പെടാതെ എടുക്കാനും വാട്സാപ്പ് & AI ഓട്ടോമേഷൻ സെറ്റപ്പ് 5,999 രൂപയ്ക്ക് ഞങ്ങൾ ചെയ്തുതരും! താഴെയുള്ള WhatsApp ബട്ടണിൽ ബുക്ക് ചെയ്യാം." : "Our WhatsApp & AI Automation setup is 5,999 rupees. Never miss a customer message or order again!";
+      }
+      if (has(q, ['website', 'web site', 'web design', 'വെബ്സൈറ്റ്', 'വെബ് സൈറ്റ്', 'സൈറ്റ്', 'वेबसाइट'])) {
+        return ml ? "കസ്റ്റം, മൊബൈൽ-ഫ്രണ്ട്‌ലി AI ബിസിനസ് വെബ്‌സൈറ്റ് വെറും 3,999 രൂപയ്ക്ക്! പഴയ വില 5,000 രൂപ ആയിരുന്നു. ഇന്ന് തന്നെ ഓർഡർ ചെയ്യാം." : "Custom, mobile-friendly AI Business Website Design is 3,999 rupees (20% off from 5,000).";
+      }
+      if (has(q, ['video', 'editing', 'reel', 'ad video', 'വീഡിയോ', 'എഡിറ്റിംഗ്', 'റീൽ', 'പരസ്യ വീഡിയോ', 'वीडियो'])) {
+        return ml ? "സിനിമാറ്റിക് AI വീഡിയോ ക്രിയേഷനും എഡിറ്റിംഗും 800 രൂപയാണ്. പരസ്യ വീഡിയോകളും റീലുകളും പ്രൊഫഷണൽ ക്വാളിറ്റിയിൽ ഞങ്ങൾ ചെയ്തുനൽകും." : "AI Video Creation and Cinematic Editing is 800 rupees.";
+      }
+      if (has(q, ['music', 'song', 'bgm', 'jingle', 'മ്യൂസിക്', 'പാട്ട്', 'ബാക്ക്ഗ്രൗണ്ട്', 'संगीत'])) {
+        return ml ? "AI മ്യൂസിക്, ബാക്ക്ഗ്രൗണ്ട് മ്യൂസിക് എന്നിവ 300 രൂപയാണ് (പഴയ വില 500 രൂപ)." : "AI Music and Background Music is 300 rupees (was 500).";
+      }
+      if (has(q, ['poster', 'graphic', 'logo', 'branding', 'design', 'പോസ്റ്റർ', 'ഗ്രാഫിക്', 'ലോഗോ', 'ബ്രാൻഡിംഗ്', 'पोस्टर'])) {
+        return ml ? "ഗ്രാഫിക് ഡിസൈനും ബ്രാൻഡിംഗും 250 രൂപയാണ് (50% ഓഫർ, പഴയ വില 500 രൂപ)." : "Graphic Design and Branding is 250 rupees (50% off from 500).";
+      }
+      if (has(q, ['prompt', 'script', 'story', 'പ്രോംപ്റ്റ്', 'സ്ക്രിപ്റ്റ്', 'കഥ', 'प्रॉम्प्ट'])) {
+        return ml ? "കസ്റ്റം AI പ്രോംപ്റ്റുകളും സ്റ്റോറി സ്ക്രിപ്റ്റുകളും 150 രൂപയാണ് (പഴയ വില 300 രൂപ)." : "Custom AI Prompts and Story Scripts are 150 rupees (50% off from 300).";
+      }
+      if (has(q, ['avatar', 'dp', 'profile', '3d', 'അവതാർ', 'ഡിപി', 'പ്രൊഫൈൽ', 'അവതാരം', 'अवतार'])) {
+        return ml ? "കസ്റ്റം AI 3D അവതാർ & പ്രൊഫൈൽ പിക്ചർ വെറും 10 രൂപയാണ് (പഴയ വില 99 രൂപ)!" : "Custom AI 3D Avatar and Profile Picture is just 10 rupees (was 99)!";
+      }
+      if (has(q, ['mobile app', 'app', 'android', 'ആപ്പ്', 'മൊബൈൽ ആപ്പ്', 'ऐप'])) {
+        return ml ? "അതെ, ഞങ്ങൾ കസ്റ്റം മൊബൈൽ ആപ്പുകളും നിർമ്മിച്ചുനൽകുന്നു!" + bazaaroOutro['ml-IN'] : "Yes, we build custom mobile apps!" + bazaaroOutro['en-US'];
+      }
+      if (has(q, ['combo', 'package', 'bundle', 'കോംബോ', 'പാക്കേജ്', 'ഒരുമിച്ച്'])) {
+        return ml ? "വെബ്‌സൈറ്റും വാട്സാപ്പ് ഓട്ടോമേഷനും വീഡിയോയും ഒരുമിച്ച് എടുക്കുമ്പോൾ പ്രത്യേക കോംബോ ഓഫർ ലഭിക്കും! WhatsApp-ൽ മെസ്സേജ് അയക്കൂ." : "Ordering a website, automation, and video together qualifies for special combo pricing on WhatsApp!";
+      }
+      if (has(q, ['offer', 'discount', 'coupon', 'ഓഫർ', 'ഡിസ്കൗണ്ട്', 'കൂപ്പൺ', 'ऑफर'])) {
+        return ml ? "നിലവിലെ ഓഫർ കോഡുകൾ: FIRST20 (10% OFF), STUDIO15 (15% OFF), AETHER10 (20% OFF)!" : "Current coupon codes: FIRST20 (10% off), STUDIO15 (15% off), AETHER10 (20% off)!";
+      }
+      if (has(q, ['sample', 'portfolio', 'previous', 'demo', 'സാമ്പിൾ', 'പഴയ വർക്ക്', 'ഡെമോ'])) {
+        return ml ? "തീർച്ചയായും! താഴെയുള്ള പച്ച WhatsApp ബട്ടണിൽ മെസ്സേജ് അയച്ചാൽ ഞങ്ങളുടെ മുൻ വർക്കുകളും സാമ്പിളുകളും ഉടൻ അയച്ചുതരും." : "Send us a message on WhatsApp below to receive our latest samples and portfolio!";
+      }
+      if (has(q, ['order', 'buy', 'contact', 'number', 'phone', 'whatsapp', 'payment', 'pay', 'ഓർഡർ', 'നമ്പർ', 'ഫോൺ', 'ബന്ധപ്പെടാൻ', 'പേയ്മെന്റ്'])) {
+        return ml ? "താഴെയുള്ള പച്ച WhatsApp ബട്ടണിൽ തൊട്ടാൽ നേരിട്ട് 97781 97726 എന്ന നമ്പറിൽ ഓർഡർ ഉറപ്പിക്കാം!" : "Tap the green WhatsApp button below to reach us directly on 97781 97726!";
+      }
+      if (has(q, ['price', 'rate', 'cost', 'charge', 'service', 'വില', 'ചാർജ്', 'സർവീസ്', 'എന്തൊക്കെ', 'कीमत'])) {
+        return ml ? "ഞങ്ങളുടെ പ്രധാന നിരക്കുകൾ: വെബ്‌സൈറ്റ് 3,999, വാട്സാപ്പ് ഓട്ടോമേഷൻ 5,999, AI വീഡിയോ 800, മ്യൂസിക് 300, ഗ്രാഫിക് ഡിസൈൻ 250, പ്രോംപ്റ്റും സ്ക്രിപ്റ്റും 150, 3D അവതാർ വെറും 10 രൂപ!" + bazaaroOutro['ml-IN'] : "Prices: Website 3,999, WhatsApp Automation 5,999, AI Video 800, Music 300, Graphic Design 250, Prompts 150, and 3D Avatar 10 rupees!" + bazaaroOutro['en-US'];
+      }
+
+      // BOSS MODE OPEN-QUESTION FALLBACK (Wikipedia General Knowledge)
+      if (isBossMode) {
+        const wikiAns = await askWikipedia(raw, ml);
+        if (wikiAns) return wikiAns;
+        return ml ? "ബോസേ, ആ ചോദ്യത്തിന് എനിക്ക് ഇപ്പോൾ കൃത്യമായ വിവരം കിട്ടിയില്ല. പക്ഷെ വേറെ എന്തെങ്കിലും സ്ഥലമോ വിഷയമോ ആണെങ്കിൽ ഒന്ന് മാറ്റി ചോദിച്ചാൽ ഞാൻ സെർച്ച് ചെയ്ത് പറഞ്ഞുതരാം!" : "Boss, I couldn't find an exact answer for that right now. Try rephrasing the topic and I'll look it up!";
+      }
+
+      // CUSTOMER MODE DEFAULT FALLBACK
+      if (ml) return "ഞങ്ങൾ വെബ്‌സൈറ്റ്, വാട്സാപ്പ് ഓട്ടോമേഷൻ, ഇതുപോലുള്ള AI റോബോട്ട് അസിസ്റ്റന്റുകൾ, AI വീഡിയോ, മ്യൂസിക്, പോസ്റ്റർ, 3D അവതാർ, പ്രോംപ്റ്റുകൾ, മൊബൈൽ ആപ്പുകൾ എന്നിവ ചെയ്യുന്നു. ഏതിനെക്കുറിച്ചാണ് കൂടുതൽ അറിയേണ്ടത്?" + bazaaroOutro['ml-IN'];
+      if (hi) return "हम वेबसाइट, WhatsApp ऑटोमेशन, AI रोबोट असिस्टेंट, AI वीडियो, म्यूजिक, पोस्टर, 3D अवतार और मोबाइल ऐप बनाते हैं।" + bazaaroOutro['hi-IN'];
+      return "We build Websites, WhatsApp Automation, smart AI robot assistants, AI Videos, Music, Posters, 3D Avatars, Prompts, and Mobile Apps. What would you like to explore?" + bazaaroOutro['en-US'];
     }
   </script>
 </body>
