@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aether AI Live Robot</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at center, #0d1b2a 0%, #05080f 100%);
+      color: #e0f7fa;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    /* Start Overlay */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      text-align: center;
+      gap: 20px;
+      padding: 24px;
+    }
+    #startOverlay h1 { font-size: 1.8rem; color: #00e5ff; letter-spacing: 1px; }
+    #startOverlay p { color: #90caf9; font-size: 1rem; max-width: 300px; line-height: 1.5; }
+    .start-btn {
+      background: linear-gradient(135deg, #00e5ff, #0077ff);
+      color: #05080f;
+      border: none;
+      padding: 18px 42px;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.5);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .brand { font-weight: 800; font-size: 0.95rem; color: #00e5ff; letter-spacing: 0.5px; }
+    .lang-btns { display: flex; gap: 6px; }
+    .lang-btns button {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e0f7fa;
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .lang-btns button.active {
+      background: #00e5ff;
+      color: #05080f;
+    }
+
+    /* Robot Stage */
+    .robot-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      width: 100%;
+    }
+    .eyes {
+      display: flex;
+      gap: 50px;
+    }
+    .eye {
+      width: 96px;
+      height: 118px;
+      background: #00e5ff;
+      border-radius: 48px;
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.75), inset 0 0 20px #ffffff;
+      animation: blink 4.2s infinite;
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+    .listening .eye {
+      background: #00e676;
+      box-shadow: 0 0 45px rgba(0, 230, 118, 0.85), inset 0 0 20px #ffffff;
+      transform: scale(1.07);
+    }
+    .speaking .eye {
+      background: #40c4ff;
+      box-shadow: 0 0 50px rgba(64, 196, 255, 0.95), inset 0 0 22px #ffffff;
+    }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+
+    /* Mouth Visualizer */
+    .mouth {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 48px;
+    }
+    .bar {
+      width: 9px;
+      height: 10px;
+      background: #00e5ff;
+      border-radius: 8px;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.65);
+    }
+    .listening .bar {
+      background: #00e676;
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.65);
+      animation: pulseListen 1.2s infinite ease-in-out alternate;
+    }
+    .speaking .bar { animation: wave 0.45s infinite ease-in-out alternate; }
+    .speaking .bar:nth-child(2) { animation-delay: 0.1s; }
+    .speaking .bar:nth-child(3) { animation-delay: 0.2s; }
+    .speaking .bar:nth-child(4) { animation-delay: 0.3s; }
+    .speaking .bar:nth-child(5) { animation-delay: 0.15s; }
+    @keyframes wave {
+      from { height: 10px; }
+      to { height: 46px; }
+    }
+    @keyframes pulseListen {
+      from { height: 8px; }
+      to { height: 22px; }
+    }
+
+    /* Live Status Text */
+    .status-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      background: rgba(0, 229, 255, 0.12);
+      color: #00e5ff;
+    }
+    .listening .status-badge {
+      background: rgba(0, 230, 118, 0.15);
+      color: #00e676;
+    }
+    .reply-box {
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: #ffffff;
+      padding: 0 10px;
+      min-height: 54px;
+    }
+
+    /* Bottom WhatsApp CTA Only */
+    .wa-link {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      text-decoration: none;
+      background: #25d366;
+      color: #05080f;
+      font-weight: 800;
+      padding: 14px;
+      border-radius: 40px;
+      font-size: 0.98rem;
+      box-shadow: 0 0 20px rgba(37, 211, 102, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="startOverlay">
+    <h1>AETHER AI CREATIVE STUDIO</h1>
+    <p>തുടങ്ങാൻ താഴെയുള്ള ബട്ടണിൽ തൊടുക. പിന്നെ നിങ്ങൾക്ക് നേരിട്ട് റോബോട്ടിനോട് സംസാരിക്കാം.</p>
+    <button class="start-btn" onclick="startRobot()">തുടങ്ങാം • Start Live</button>
+  </div>
+
+  <div class="top-bar">
+    <div class="brand">AETHER AI</div>
+    <div class="lang-btns">
+      <button class="active" onclick="setLang('ml-IN', this)">മലയാളം</button>
+      <button onclick="setLang('en-US', this)">English</button>
+      <button onclick="setLang('hi-IN', this)">हिन्दी</button>
+    </div>
+  </div>
+
+  <div class="robot-stage" id="robotStage">
+    <div class="eyes">
+      <div class="eye"></div>
+      <div class="eye"></div>
+    </div>
+    <div class="mouth">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+    </div>
+    <div class="status-badge" id="statusBadge">READY</div>
+    <div class="reply-box" id="replyBox"></div>
+  </div>
+
+  <a class="wa-link" href="https://wa.me/919778197726" target="_blank">WhatsApp-ൽ ഓർഡർ ചെയ്യാൻ ബന്ധപ്പെടുക</a>
+
+  <script>
+    let currentLang = 'ml-IN';
+    let recognition = null;
+    let isStarted = false;
+    let isSpeaking = false;
+
+    const stage = document.getElementById('robotStage');
+    const statusBadge = document.getElementById('statusBadge');
+    const replyBox = document.getElementById('replyBox');
+
+    const greetings = {
+      'ml-IN': 'ഹലോ, ഏദർ എഐ ക്രിയേറ്റീവ് സ്റ്റുഡിയോയിലേക്ക് സ്വാഗതം! നിങ്ങൾക്ക് എന്താണ് അറിയേണ്ടത്?',
+      'en-US': 'Hello, welcome to Aether AI Creative Studio! What would you like to know?',
+      'hi-IN': 'नमस्ते, Aether AI Creative Studio में आपका स्वागत है! आप क्या जानना चाहते हैं?'
+    };
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function startRobot() {
+      isStarted = true;
+      document.getElementById('startOverlay').style.display = 'none';
+      // Unlock audio in mobile browsers
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+      speakAndListen(greetings[currentLang]);
+    }
+
+    function setLang(lang, btn) {
+      currentLang = lang;
+      document.querySelectorAll('.lang-btns button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (isStarted) {
+        stopListening();
+        speakAndListen(greetings[lang]);
+      }
+    }
+
+    function speakAndListen(text) {
+      stopListening();
+      replyBox.innerText = text;
+      statusBadge.innerText = 'SPEAKING...';
+      stage.classList.remove('listening');
+      stage.classList.add('speaking');
+      isSpeaking = true;
+
+      if (!('speechSynthesis' in window)) {
+        isSpeaking = false;
+        stage.classList.remove('speaking');
+        statusBadge.innerText = 'OPEN IN CHROME FOR VOICE';
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = currentLang;
+      utter.rate = 0.96;
+
+      // Pick matching voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const langPrefix = currentLang.split('-')[0];
+      const match = voices.find(v => v.lang.startsWith(langPrefix));
+      if (match) utter.voice = match;
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        isSpeaking = false;
+        stage.classList.remove('speaking');
+        setTimeout(() => startListening(), 350);
+      };
+
+      utter.onend = done;
+      utter.onerror = done;
+      window.speechSynthesis.speak(utter);
+
+      // Fallback timer in case mobile browser misses onend event
+      setTimeout(done, Math.max(3000, text.length * 95));
+    }
+
+    function startListening() {
+      if (!isStarted || isSpeaking) return;
+      if (!SR) {
+        statusBadge.innerText = 'USE GOOGLE CHROME';
+        return;
+      }
+
+      try {
+        recognition = new SR();
+        recognition.lang = currentLang;
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+          stage.classList.add('listening');
+          statusBadge.innerText = 'LISTENING... സംസാരിക്കാം';
+        };
+
+        recognition.onresult = (event) => {
+          const spokenText = event.results[0][0].transcript;
+          replyBox.innerText = 'നിങ്ങൾ: ' + spokenText;
+          const reply = getReply(spokenText);
+          speakAndListen(reply);
+        };
+
+        recognition.onerror = () => {
+          stage.classList.remove('listening');
+          if (!isSpeaking) setTimeout(() => startListening(), 800);
+        };
+
+        recognition.onend = () => {
+          stage.classList.remove('listening');
+          if (!isSpeaking) setTimeout(() => startListening(), 500);
+        };
+
+        recognition.start();
+      } catch (e) {
+        setTimeout(() => startListening(), 1000);
+      }
+    }
+
+    function stopListening() {
+      if (recognition) {
+        try { recognition.onend = null; recognition.stop(); } catch (e) {}
+        recognition = null;
+      }
+      stage.classList.remove('listening');
+    }
+
+    function getReply(raw) {
+      const q = raw.toLowerCase();
+
+      if (q.includes('thank') || q.includes('നന്ദി') || q.includes('താങ്ക്') || q.includes('धन्यवाद')) {
+        if (currentLang === 'en-US') return "You're welcome! What else would you like to ask?";
+        if (currentLang === 'hi-IN') return "आपका स्वागत है! और क्या पूछना चाहते हैं?";
+        return "യു ആർ വെൽക്കം! ഇനി എന്തൊക്കെ സംശയങ്ങളാണ് ചോദിക്കാനുള്ളത്?";
+      }
+      if (q.includes('hello') || q.includes('hi') || q.includes('ഹലോ') || q.includes('नमस्ते')) {
+        return greetings[currentLang];
+      }
+      if (q.includes('automation') || q.includes('ഓട്ടോമേഷൻ') || q.includes('whatsapp') || q.includes('ऑटोमेशन')) {
+        if (currentLang === 'en-US') return "WhatsApp and AI Automation setup costs 5,999 rupees.";
+        if (currentLang === 'hi-IN') return "WhatsApp और AI Automation का चार्ज 5,999 रुपये है।";
+        return "വാട്സാപ്പ്, AI ഓട്ടോമേഷൻ സെറ്റപ്പിന് 5,999 രൂപയാണ്. ഓർഡർ ചെയ്യാൻ താഴെയുള്ള WhatsApp ബട്ടൺ തൊടാം.";
+      }
+      if (q.includes('website') || q.includes('വെബ്സൈറ്റ്') || q.includes('वेबसाइट')) {
+        return currentLang === 'en-US'
+          ? "AI Business Website Design is 3,999 rupees."
+          : "AI Business Website Design 3,999 രൂപയാണ്. പഴയ വില 5,000 രൂപ.";
+      }
+      if (q.includes('video') || q.includes('വീഡിയോ') || q.includes('वीडियो')) {
+        return currentLang === 'en-US'
+          ? "AI Video Creation and Cinematic Editing is 700 rupees."
+          : "AI Video Creation and Cinematic Editing 700 രൂപയാണ്.";
+      }
+      if (q.includes('music') || q.includes('song') || q.includes('പാട്ട്') || q.includes('മ്യൂസിക്')) {
+        return currentLang === 'en-US'
+          ? "AI Music and Background Music is 300 rupees."
+          : "AI Music and Background Music 300 രൂപയാണ്.";
+      }
+      if (q.includes('avatar') || q.includes('dp') || q.includes('അവതാർ')) {
+        return currentLang === 'en-US'
+          ? "Custom AI 3D Avatar and Profile Picture is just 10 rupees."
+          : "Custom AI 3D Avatar and Profile Picture വെറും 10 രൂപയാണ്.";
+      }
+      if (q.includes('poster') || q.includes('graphic') || q.includes('പോസ്റ്റർ') || q.includes('design')) {
+        return currentLang === 'en-US'
+          ? "Graphic Design and Branding is 250 rupees."
+          : "Graphic Design and Branding 250 രൂപയാണ്.";
+      }
+      if (q.includes('prompt') || q.includes('script') || q.includes('പ്രോംപ്റ്റ്') || q.includes('സ്ക്രിപ്റ്റ്')) {
+        return currentLang === 'en-US'
+          ? "Custom AI Prompts and Story Scripts are 150 rupees."
+          : "Custom AI Prompts and Story Scripts 150 രൂപയാണ്.";
+      }
+      if (q.includes('offer') || q.includes('discount') || q.includes('coupon') || q.includes('ഓഫർ')) {
+        return "നിലവിലെ ഓഫർ കോഡുകൾ: FIRST20, STUDIO15, AETHER10.";
+      }
+      if (q.includes('price') || q.includes('rate') || q.includes('വില') || q.includes('ചാർജ്')) {
+        return "Website 3,999, Automation 5,999, AI Video 700, AI Music 300, Graphic Design 250, Prompts 150, 3D Avatar 10 രൂപ.";
+      }
+
+      if (currentLang === 'en-US') return "We offer Websites, AI Videos, Music, Posters, 3D Avatars, Prompts, and WhatsApp Automation. Ask me the price of any service.";
+      if (currentLang === 'hi-IN') return "हम वेबसाइट, AI वीडियो, म्यूजिक, पोस्टर, 3D अवतार, प्रॉम्प्ट और WhatsApp ऑटोमेशन करते हैं। किसी भी प्राइस के बारे में पूछें।";
+      return "ഞങ്ങൾ Website, AI Video, Music, Graphic Design, 3D Avatar, Prompts, WhatsApp Automation എന്നിവ ചെയ്യുന്നു. ഇതിൽ ഏതിന്റെ വിലയാണ് അറിയേണ്ടത്?";
+    }
+  </script>
+</body>
+</html>
